@@ -1,0 +1,20 @@
+name: Verify manuscripts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: wtfjoke/setup-tectonic@v3
+        with:
+          tectonic-version: '0.17.0'
+      - run: node .github/check.mjs
+      - run: git ls-files --error-unmatch paper/main.pdf paper/tlms-submission.pdf

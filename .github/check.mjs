@@ -1,0 +1,387 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import {
+  closeSync, existsSync, mkdtempSync, openSync, readFileSync, readdirSync,
+  rmdirSync, unlinkSync, writeFileSync,
+} from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { deflateSync, inflateSync } from 'node:zlib';
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const title = 'Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements';
+const author = 'omoriray';
+const release = '1.0.0';
+const date = 'December 28, 2026';
+const repository = 'https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration';
+const editions = ['main', 'tlms-submission'];
+const refresh = process.argv.includes('--refresh');
+const read = path => readFileSync(path, 'latin1');
+const privateDirs = new Set(['\u8c03\u7814', '\u8349\u7a3f', '\u5ba1\u7a3f']);
+const build = mkdtempSync('.build-');
+process.env.FONTCONFIG_FILE = resolve('.github/fonts.conf');
+process.env.SOURCE_DATE_EPOCH = '1798416000';
+
+// Real descriptors also work where Windows disallows creation of named pipes.
+function run(command, args) {
+  const path = build + '/process.log';
+  const fd = openSync(path, 'w');
+  let child;
+  try {
+    child = spawnSync(command, args, { stdio: ['ignore', fd, fd], windowsHide: true });
+  } finally {
+    closeSync(fd);
+  }
+  if (child.error) throw child.error;
+  const output = readFileSync(path, 'utf8');
+  assert.equal(child.status, 0, command + ' failed\n' + output);
+  return output;
+}
+
+function checkAscii(path, data) {
+  assert.doesNotMatch(path, /[^\x20-\x7e]/, 'Non-ASCII path ' + path);
+  assert.doesNotMatch(data, /[^\t\n\r\x20-\x7e]/, 'Non-ASCII data in ' + path);
+}
+
+function scan(dir = '') {
+  let count = 0;
+  for (const entry of readdirSync(dir || '.', { withFileTypes: true })) {
+    const name = entry.name;
+    if (!dir && (name === '.git' || privateDirs.has(name))) continue;
+    // Ignore local build and Python scratch directories. Tracked paths are
+    // always checked separately, even when they match an ignore pattern.
+    if (!dir && entry.isDirectory() && /^(?:\.build(?:-.*)?|tmp[a-z0-9_]{8})$/.test(name)) continue;
+    const path = dir + name;
+    checkAscii(path, '');
+    if (entry.isDirectory()) count += scan(path + '/');
+    else {
+      assert(entry.isFile(), path);
+      checkAscii(path, read(path));
+      count++;
+    }
+  }
+  return count;
+}
+
+function checkSources() {
+  const meta = JSON.parse(read('.zenodo.json'));
+  assert.equal(meta.title, title);
+  assert.equal(meta.version, release);
+  assert.deepEqual(meta.creators, [{ name: author }]);
+  assert(!meta.contributors && !meta.doi);
+  const cff = read('CITATION.cff').replaceAll('\r\n', '\n');
+  assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
+    ['authors:\n  - family-names: "omoriray"\n', '  authors:\n    - family-names: "omoriray"\n']);
+  assert.equal(cff.split('title: "' + title + '"').length, 3);
+  assert(cff.includes('\nversion: "' + release + '"\n'));
+  const notice = 'Preprint v' + release + ', ' + date + '.';
+  const readme = read('README.md');
+  assert(readme.startsWith('# ' + title));
+  assert.equal(meta.publication_type, 'preprint');
+  assert.equal(meta.publication_date, '2026-12-28');
+  assert(meta.related_identifiers.some(x => x.identifier === repository));
+  assert(cff.includes('\ndate-released: ' + meta.publication_date + '\n'));
+  assert(cff.includes('\npreferred-citation:\n  type: unpublished\n'));
+  assert.doesNotMatch(cff, /^ *doi:/mi);
+  for (const data of [readme, cff, read('.zenodo.json')]) {
+    assert(data.includes(notice) && data.includes(repository));
+    assert.doesNotMatch(data, /local preprint|not yet publicly released/i);
+  }
+  assert.match(read('.gitattributes'), /^\*\.pdf -text\b/m);
+
+  const [main, submission] = editions.map(name => read('paper/' + name + '.tex'));
+  assert.doesNotMatch(main, /undefined/i);
+  const contact = "\n% \\address{[Institution and postal address]}\n% \\email{[Corresponding author's email]}";
+  const byline = '\\author{' + author + '}';
+  assert(main.includes('\\date{' + date + ' (v' + release + ')}'));
+  assert.equal(submission, main.replace(byline, byline + contact),
+    'The only permitted edition difference is the commented contact block');
+  assert.deepEqual(main.match(/^% (?:BEGIN|END)_DISCLOSURE$/gm),
+    ['% BEGIN_DISCLOSURE', '% END_DISCLOSURE']);
+  const note = main.split('% BEGIN_DISCLOSURE')[1].split('% END_DISCLOSURE')[0].replace(/\s+/g, ' ');
+  assert.equal(main.split('% BEGIN_DISCLOSURE')[0].split('\\subsection{').length, 2);
+  assert.match(main.split('% END_DISCLOSURE')[1], /^\s*\\subsection\{Notation\}/);
+  for (const word of ['Methodology and AI Assistance Disclosure', 'OpenAI Codex',
+    'sole responsible human author', 'human peer review', 'Lean']) assert(note.includes(word), word);
+  assert(meta.description.includes('OpenAI Codex') && meta.description.includes('Section 1.1'));
+  assert.doesNotMatch(main, /\.github(?!\.io\/)|check\.mjs|Stage [ABC]|\bthe brief\b/i);
+  assert(main.includes('scripts/verify\\_certificates.py'));
+  assert(main.includes('\\subjclass[2020]{Primary 11G40, 11G05; Secondary 11R23, 11F67}'));
+  assert.doesNotMatch(main, /\\(?:hbadness|vbadness|hfuzz|vfuzz|WarningFilter|sloppy)\b/);
+  assert(main.includes('hypertexnames=false') && main.includes('\\tableofcontents'));
+  const tex = main.replace(/(?<!\\)%.*/g, '');
+  const matches = re => Array.from(tex.matchAll(re), m => m[1]);
+  assert.deepEqual(matches(/\\author\{([^}]+)\}/g), [author]);
+  assert.deepEqual(matches(/\\title\[[^\]]+\]\{([^}]+)\}/g), [title]);
+  const labels = matches(/\\label\{([^}]+)\}/g);
+  const refs = matches(/\\(?:eqref|ref|pageref)\{([^}]+)\}/g);
+  assert.equal(labels.length, new Set(labels).size);
+  assert.deepEqual(refs.filter(k => !labels.includes(k)), []);
+  assert.deepEqual(matches(/\\begin\{theorem\}.*?\\label\{thm([A-Z])\}/g), [...'ABCDEF']);
+  assert.deepEqual(matches(/\\begin\{ecor\}.*?\\label\{([^}]+)\}/g), ['bsdcor', 'gzcor']);
+  assert.equal(matches(/\\begin\{(proof)\}/g).length,
+    matches(/\\begin\{(theorem|proposition|lemma|corollary|ecor)\}/g).length);
+  const keys = matches(/\\bibitem\{([^}]+)\}/g);
+  const cites = matches(/\\cite(?:\[[^\]]+\])?\{([^}]+)\}/g).flatMap(s => s.split(','));
+  assert.deepEqual(keys.sort(), [...new Set(cites)].sort());
+  console.log('Editions: common body and disclosure, contact comments only; metadata PASS');
+  console.log('Paper: theorems A-F, corollaries E.1-E.2, ' + keys.length + ' cited entries');
+}
+
+function certificateTables(records) {
+  const names = { '37a1': '37a1', B: 'B', '65a1': '65a1', G: 'G',
+    '389a1': '389a1', F1: 'F_1', '2.2 singular F1': 'F_1', J: 'J', K: 'K' };
+  const tables = { global: [], tame: [], local: [], symbols: [], wild: [] };
+  const row = (...fields) => fields.join(' & ') + ' \\\\';
+  const matrix = C => C.length === 1 ? C[0][0] :
+    '\\mat{' + C[0][0] + '}{' + C[0][1] + '}{' + C[1][1] + '}';
+  const curve = item => {
+    assert(Object.hasOwn(names, item.test), 'Unknown curve label for ' + item.test);
+    return '$' + names[item.test] + '$';
+  };
+  let vector, symbolCount = 0;
+  for (const x of records) {
+    if (x.test === 'global') {
+      const model = records.find(y => y.N === x.N && y.rank_input > 0);
+      tables.global.push(row(curve(model), x.search_bound, ...[x.regulator_1e4,
+        x.leading_1e4, x.relative_1e4].map(a => '$[' + a.join(',') + ']$')));
+    }
+    if (x.test === 'symbols') vector = x.first_half;
+    if (x.test === 'cyclotomic' || x.local || x.test === '2.2 singular F1') {
+      const label = x.q ? curve(x) : curve(records.find(y => y.N === x.N && y.rank_input > 0));
+      const half = vector.map(v => {
+        const [a, b = 1] = v.split('/').map(Number);
+        return (x.test === 'B' ? 6 : 2) * a / b;
+      });
+      assert(half.every(Number.isInteger));
+      symbolCount += half.length;
+      const m = x.q ? x.q : x.p ** 2;
+      for (let i = 0; i < half.length; i += 14) {
+        tables.symbols.push(row(i ? '' : label, i ? '' : m, i + 1,
+          '$' + half.slice(i, i + 14).join(',') + '$'));
+      }
+      if (x.test === 'cyclotomic') {
+        tables.wild.push(row(label, x.p, x.n, '$(' + x.bins.join(',') + ')$',
+          '$' + matrix(x.D) + '$', x.det, x.F_cyc, x.euler, x.u ?? '--'));
+      }
+    }
+    if (x.local || x.test === '2.2 singular F1') {
+      const name = curve(x);
+      tables.tame.push(row(name, x.l, x.q, x.g, x.n, '$' + x.aq + '$',
+        x.b, '$' + (x.moment) + '$', x.leading, x.det, x.u ?? '--'));
+      for (const y of x.local ?? [x]) {
+        tables.local.push(row(name, x.q, '$(' + y.U.join(',') + ')$',
+          y.psi, y.miller, y.W, y.logW, y.C));
+      }
+    }
+  }
+  assert.equal(symbolCount, 331);
+  return Object.fromEntries(Object.entries(tables).map(([key, lines]) => [key, lines.join('\n')]));
+}
+
+function checkCertificates(output) {
+  const records = output.split(/\r?\n/).map(line => JSON.parse(line));
+  const results = type => records.filter(x => x.test === type);
+  const summary = records.at(-1);
+  assert.equal(summary.test, 'summary');
+  for (const flag of ['curves_pass', 'manuscript_pass', 'sharpness_pass', 'cyclotomic_pass']) {
+    assert.equal(summary[flag], true, flag);
+  }
+  assert.equal(results('mutations caught')[0].count, 8);
+  assert.equal(results('global').length, 6);
+  const glue = results('integral gluing').find(x => x.l === 7);
+  assert.equal(glue.image, '79792266297612001');
+  assert.equal(glue.units, '68393371112238858');
+  assert.deepEqual(results('augmentation filtration').map(x => x.ranks),
+    [[2, 3, 4, 4, 4], [2, 3, 4, 5, 6, 6]]);
+  assert.equal(records.filter(x => x.rank_input !== undefined).length, 8);
+  assert.deepEqual(results('cyclotomic').map(x => x.u), [1, null, 1, 2]);
+  assert.deepEqual(results('uniformizer division').map(x => x.cases), [13, 21, 29]);
+  assert.equal(results('2.2 singular F1')[0].C, 0);
+  assert.equal(results('K sublattice')[0].rejected_u, 4);
+  const main = read('paper/main.tex');
+  const models = main.split('Free basis\\\\\n\\midrule\n')[1].split('\n\\bottomrule')[0]
+    .replaceAll(/[$ ]/g, '').split('\n').map(line => line.slice(0, -2).split('&'));
+  const tuple = v => '(' + v.join(',') + ')';
+  const expected = records.filter(x => x.rank_input !== undefined).map(x =>
+    [x.test === 'F1' ? 'F_1' : x.test, x.N, tuple(x.model), x.delta,
+      x.Tamagawa, x.torsion, x.Sha_input, x.basis.map(tuple).join(',') || '--'].map(String));
+  assert.deepEqual(models.sort(), expected.sort(), 'Models, global invariants and bases');
+  for (const [key, lines] of Object.entries(certificateTables(records))) {
+    assert(main.includes('% BEGIN_TABLE ' + key + '\n' + lines + '\n% END_TABLE ' + key + '\n'),
+      'Incorrect certificate table ' + key);
+  }
+  console.log('Certificates: 8 curves, 6 exact tables, 331 scaled symbols, 4 cyclotomic tests, 8/8 mutations PASS');
+}
+
+// Read only the PDF 1.5 stream layout emitted by Tectonic 0.17.0.
+// Stream boundaries come from byte lengths, never from binary sentinel searches.
+function parse(bytes, ascii) {
+  const raw = bytes.toString('latin1');
+  const head = /^%PDF-1\.5\n%[^\n]*\n/.exec(raw);
+  const tail = /startxref\n(\d+)\n%%EOF\n?$/.exec(raw);
+  assert(head && tail);
+  if (ascii) {
+    checkAscii('encoded PDF', raw);
+    assert.equal(head[0], '%PDF-1.5\n%ASCII\n');
+  }
+  const streams = new Map();
+  let offset = head[0].length;
+  const end = '\nendstream\nendobj\n';
+  const filter = ascii ? '[/ASCIIHexDecode/FlateDecode]' : '/FlateDecode';
+  while (offset < tail.index) {
+    const start = raw.indexOf('\nstream\n', offset);
+    assert(start > offset);
+    const dict = raw.slice(offset, start);
+    const id = Number(/^(\d+) 0 obj\n<</.exec(dict)[1]);
+    assert(!streams.has(id) && dict.includes('/Filter' + filter + '/Length '));
+    const length = Number(/\/Length (\d+)>>$/.exec(dict)[1]);
+    const next = start + 8 + length;
+    assert(raw.startsWith(end, next), 'PDF stream length mismatch');
+    let data = bytes.subarray(start + 8, next);
+    if (ascii) {
+      const hex = data.toString('ascii').replaceAll('\n', '');
+      assert.match(hex, /^(?:[0-9a-f]{2})+>$/);
+      data = Buffer.from(hex.slice(0, -1), 'hex');
+    }
+    streams.set(id, { dict, data, offset, plain: inflateSync(data) });
+    offset = next + end.length;
+  }
+  assert.equal(offset, tail.index);
+  const xref = [...streams.values()].at(-1);
+  assert.equal(xref.offset, Number(tail[1]));
+  assert(xref.dict.includes('/Type/XRef') && !xref.dict.includes('/Index'));
+  const [, size, width] = /\/Size (\d+)\/W\[1 (\d+) 2\]/.exec(xref.dict).map(Number);
+  assert.equal(xref.plain.length, size * (width + 3));
+  const objects = new Map();
+  for (const [id, obj] of streams) {
+    if (!obj.dict.includes('/Type/ObjStm')) continue;
+    const first = Number(/\/First (\d+)/.exec(obj.dict)[1]);
+    const content = obj.plain.toString('latin1');
+    const slots = content.slice(0, first).trim().split(/\s+/).map(Number);
+    assert.equal(slots.length, 2 * Number(/\/N (\d+)/.exec(obj.dict)[1]));
+    for (let i = 0; i < slots.length; i += 2) {
+      const stop = i + 3 < slots.length ? first + slots[i + 3] : content.length;
+      objects.set(slots[i], { parent: id, slot: i / 2,
+        text: content.slice(first + slots[i + 1], stop) });
+    }
+  }
+  for (let id = 1; id < size; id++) {
+    const i = id * (width + 3);
+    const ref = xref.plain.readUIntBE(i + 1, width);
+    if (xref.plain[i] === 1) assert.equal(ref, streams.get(id).offset);
+    else if (xref.plain[i] === 2) {
+      assert.equal(ref, objects.get(id).parent);
+      assert.equal(xref.plain.readUInt16BE(i + width + 1), objects.get(id).slot);
+    } else assert.equal(xref.plain[i], 0);
+  }
+  const indirect = (dict, key) => objects.get(Number(
+    new RegExp('/' + key + '\\s+(\\d+) 0 R').exec(dict)[1])).text;
+  const info = indirect(xref.dict, 'Info');
+  for (const [key, value] of [['Title', title.replace('--', '\u2013')], ['Author', author]]) {
+    const hex = Buffer.from('\ufeff' + value, 'utf16le').swap16().toString('hex');
+    assert(info.includes('/' + key + '<' + hex + '>'), 'PDF ' + key);
+  }
+  const pages = [];
+  function visit(node) {
+    if (node.includes('/Type/Pages')) {
+      const start = pages.length;
+      const children = /\/Kids\[([^\]]+)\]/.exec(node)[1];
+      for (const child of children.matchAll(/(\d+) 0 R/g)) visit(objects.get(+child[1]).text);
+      assert.equal(pages.length - start, Number(/\/Count (\d+)/.exec(node)[1]));
+    } else {
+      assert.match(node, /\/Type\/Page\b/);
+      const stream = streams.get(Number(/\/Contents\[(\d+) 0 R\]/.exec(node)[1]));
+      assert(stream.plain.includes(' BT ') && stream.plain.includes(' ET'));
+      pages.push(stream.plain);
+    }
+  }
+  visit(indirect(indirect(xref.dict, 'Root'), 'Pages'));
+  assert(pages.length > 0);
+  return { streams, pages, xref, width };
+}
+
+function encode(pdf) {
+  let out = '%PDF-1.5\n%ASCII\n';
+  const positions = new Map();
+  for (const [id, stream] of pdf.streams) {
+    positions.set(id, out.length);
+    let data = stream.data;
+    if (stream === pdf.xref) {
+      // Only direct offsets move. Compressed object slots stay unchanged.
+      const table = Buffer.from(stream.plain);
+      for (const [number, pos] of positions) {
+        const i = number * (pdf.width + 3);
+        assert.equal(table[i], 1);
+        table.writeUIntBE(pos, i + 1, pdf.width);
+      }
+      data = deflateSync(table);
+    }
+    const hex = data.toString('hex').match(/.{1,96}/g).join('\n') + '>';
+    out += stream.dict.replace('/Filter/FlateDecode', '/Filter[/ASCIIHexDecode/FlateDecode]')
+      .replace(/\/Length \d+>>$/, '/Length ' + hex.length + '>>')
+      + '\nstream\n' + hex + '\nendstream\nendobj\n';
+  }
+  out += 'startxref\n' + [...positions.values()].at(-1) + '\n%%EOF\n';
+  checkAscii('PDF', out);
+  const buffer = Buffer.from(out, 'ascii');
+  const encoded = parse(buffer, true);
+  for (const [id, stream] of pdf.streams) {
+    if (stream !== pdf.xref) assert(stream.plain.equals(encoded.streams.get(id).plain));
+  }
+  assert.deepEqual(encoded.pages, pdf.pages);
+  return buffer;
+}
+
+function compile(name) {
+  let previous, pdf;
+  for (let pass = 1; pass <= 2; pass++) {
+    const chatter = run('tectonic', ['--keep-logs', '--outdir', build, 'paper/' + name + '.tex']);
+    const log = read(build + '/' + name + '.log');
+    const diagnostics = (chatter + '\n' + log).split(/\r?\n/).filter(line =>
+      /^!|\b(?:warning|error):|overfull|underfull|undefined (?:references|citations)|missing character/i.test(line));
+    assert.deepEqual(diagnostics, [], name + ' pass ' + pass + '\n' + diagnostics.join('\n'));
+    const count = Number(/Output written on [^(]+\((\d+) pages/.exec(log)[1]);
+    pdf = parse(readFileSync(build + '/' + name + '.pdf'), false);
+    assert.equal(pdf.pages.length, count);
+    if (previous) assert.deepEqual(previous, pdf.pages, 'Rebuild mismatch');
+    previous = pdf.pages;
+  }
+  const path = 'paper/' + name + '.pdf';
+  let bytes = encode(pdf);
+  if (!refresh && existsSync(path)) {
+    bytes = readFileSync(path);
+    assert.deepEqual(parse(bytes, true).pages, pdf.pages, 'Stale ' + path);
+  }
+  return { path, bytes, pages: pdf.pages };
+}
+
+try {
+  checkSources();
+  const version = run('tectonic', ['--version']).trim();
+  assert.equal(version, 'Tectonic 0.17.0');
+  const certificates = run('python', ['-B', 'scripts/verify_certificates.py']).trim();
+  checkCertificates(certificates);
+  console.log(version + ': two builds per edition');
+  const results = editions.map(compile);
+  assert.deepEqual(results[0].pages, results[1].pages, 'Edition page mismatch');
+  for (const { path, bytes, pages } of results) {
+    if (refresh || !existsSync(path)) writeFileSync(path, bytes);
+    assert.deepEqual(parse(readFileSync(path), true).pages, pages);
+    console.log(path + ': ' + pages.length + ' pages, ' + bytes.length
+      + ' bytes; log, page tree and decoded streams agree');
+  }
+  console.log('Diagnostics: 0 errors, 0 warnings, 0 Overfull, 0 Underfull, 0 undefined references');
+  if (existsSync('.git')) {
+    const probes = [...privateDirs].map(dir => dir + '/probe.md');
+    assert.deepEqual(run('git', ['-c', 'core.quotePath=false', 'check-ignore', ...probes]).trim().split(/\r?\n/), probes);
+    for (const path of run('git', ['ls-files', '-z']).split('\0').filter(Boolean)) {
+      checkAscii(path, read(path));
+    }
+  }
+  console.log('ASCII: ' + scan() + ' public files; PDF round trips and page equality PASS');
+  console.log('All checks passed.');
+} finally {
+  for (const file of readdirSync(build)) unlinkSync(build + '/' + file);
+  rmdirSync(build);
+}

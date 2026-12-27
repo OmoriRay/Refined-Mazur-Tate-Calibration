@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite this preprint by author, title and version."
+title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
+authors:
+  - family-names: "omoriray"
+version: "1.0.0"
+date-released: 2026-12-28
+repository-code: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
+keywords:
+  - "elliptic curves"
+  - "Mazur-Tate elements"
+  - "Cassels-Tate pairings"
+  - "cyclotomic heights"
+  - "MSC 2020 11G40"
+  - "MSC 2020 11G05"
+  - "MSC 2020 11R23"
+  - "MSC 2020 11F67"
+abstract: "We compare tame contact determinants with a stabilized first cyclotomic layer in every positive rank under explicit arithmetic inputs. We give an integral gluing criterion, prove a finite-field transfer theorem and report reproducible calculations on eight elliptic curves. Infinite-layer vanishing and a signed Gross-Zagier comparison are separate hypotheses."
+preferred-citation:
+  type: unpublished
+  title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
+  authors:
+    - family-names: "omoriray"
+  url: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
+  year: 2026
+  month: 12
+  notes: "Preprint v1.0.0, December 28, 2026."

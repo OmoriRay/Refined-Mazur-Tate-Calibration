@@ -1,0 +1,20 @@
+# Private directories (UTF-8 names written as Unicode escapes in ASCII).
+# /\u8c03\u7814/  /\u8349\u7a3f/  /\u5ba1\u7a3f/
+# /\xe8\xb0\x83\xe7\xa0\x94/  /\xe8\x8d\x89\xe7\xa8\xbf/
+# /\xe5\xae\xa1\xe7\xa8\xbf/
+# Git wildmatch tests bytes. Match six non-ASCII bytes at the root.
+/[! -~][! -~][! -~][! -~][! -~][! -~]/
+/.build-*/
+/.build/
+# Python tempfile directories created in the workspace root.
+/tmp????????/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.pyc
+LOCAL_APPDATA_FONTCONFIG_CACHE/

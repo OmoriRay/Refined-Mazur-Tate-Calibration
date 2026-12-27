@@ -1,0 +1,1819 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,amsthm,mathtools,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements},
+  pdfauthor={omoriray}}
+\setlength{\textwidth}{6.25in}
+\setlength{\textheight}{9in}
+\setlength{\emergencystretch}{2em}
+\calclayout
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\DeclareMathSizes{10}{10}{8}{6}
+\DeclareMathSizes{9}{9}{8}{6}
+\raggedbottom
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\DeclareMathOperator{\Sha}{Sha}
+\DeclareMathOperator{\Sel}{Sel}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\theoremstyle{plain}
+\newtheorem{ecor}{Corollary}
+\renewcommand{\theecor}{E.\arabic{ecor}}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\aug}{aug}
+\DeclareMathOperator{\coker}{coker}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Oc}{\mathcal O}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\tor}{\mathrm{tors}}
+\newcommand{\mat}[3]{\left(\begin{smallmatrix}#1&#2\\#2&#3\end{smallmatrix}\right)}
+\title[Cyclotomic calibration of Mazur--Tate elements]{Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements}
+\author{omoriray}
+% \address{[Institution and postal address]}
+% \email{[Corresponding author's email]}
+\date{December 28, 2026 (v1.0.0)}
+\subjclass[2020]{Primary 11G40, 11G05; Secondary 11R23, 11F67}
+\keywords{Mazur--Tate elements, elliptic curves, Cassels--Tate pairing,
+cyclotomic heights, Birch and Swinnerton-Dyer conjecture}
+\begin{document}
+\begin{abstract}
+A tame determinant formula for an elliptic curve determines a residual
+unit whose arithmetic value is open. Assuming the specified Artin rank,
+Birch and Swinnerton-Dyer and tame calibration statements, we recover
+this unit in every positive rank from the first cyclotomic layer at
+a good ordinary non-anomalous prime whenever the reduced cyclotomic
+height is nonsingular. The local argument allows an arbitrary
+unramified component of the wild character. The transfer uses a
+degree bound and a singular locus over a finite field, even in ranks
+at least the residue characteristic. We also give an integral gluing
+criterion, a formula using untwisted symbols, and a conditional
+rank-one reduction to a signed Gross--Zagier comparison. Exact
+calculations on eight curves exhibit both successful and singular
+specializations.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{The calibration problem}
+\subsection{What determines the coefficient?}
+Fix an elliptic curve $E/\Q$ of conductor $N$ and rank $r$, and
+an odd prime $\ell$. A character of order $\ell$ tests a leading
+augmentation class by a residue in $k=\F_\ell$. In the normalization
+of EQ~\cite{EQ}, the test on a tame Mazur--Tate element gives a
+contact determinant times an explicit Euler product and a single
+unit $u(E,\ell)\in k^\times$. Is this unit the reduction of the
+arithmetic factor in the classical leading term? For $r>0$ the
+augmentation itself is zero. Even exact valuations at all characters
+leave a choice of scale.
+
+We compare two ways of measuring that scale. At a tame prime one
+can multiply an integral frame by the entire order of the reduction
+group. At $\ell$ one can compare it with the unique multiplicative
+formal frame. The key is to vary both kinds of characters in the
+\emph{same} elementary abelian quotient. On its tame subspace we
+know the scalar. On the larger space we need only vanishing at
+singular matrices. Theorem~\ref{thmE} gives the comparison, including
+the two ordinary Euler factors. It does not assume a cyclotomic
+order of vanishing at the infinite level. More precisely, the mixed
+leading function on the character space satisfies
+\[
+ F_h(v,z)=(1-\bar\alpha^{-1})^2 u(E,\ell)\det(C(v)+zD).
+\]
+Here $v$ varies over tame characters, $z$ is the first cyclotomic
+coordinate and $D$ is a matrix computable from rational points
+modulo $\ell^2$ after clearing denominators. Setting $v=0$ and
+$z=1$ recovers the unit whenever $D$ is nonsingular. This
+specialization allows one to use a normalized cyclotomic
+leading-term comparison to answer the tame question.
+
+% BEGIN_DISCLOSURE
+\subsubsection*{Methodology and AI Assistance Disclosure}
+omoriray is the sole responsible human author. OpenAI Codex assisted
+in developing and reviewing the arguments, drafting all sections,
+checking references and writing and running the verification programs.
+The proofs state the external arithmetic inputs explicitly. The
+computations use rational arithmetic and outward bounds as described
+in Appendix~\ref{certs}. The author is responsible for the statements,
+source attributions and interpretation of the calculations. No human
+peer review or Lean formalization is claimed.
+% END_DISCLOSURE
+
+\subsection{Notation}
+Let $Y=E(\Q)$, $t=\#Y_{\tor}$ and $\mathcal Y=\sum_i\Z P_i$
+for representatives of a basis of $Y/Y_{\tor}$. Use the minimal
+differential $\omega$ and put
+\[
+ \Omega=\int_{E(\R)}|\omega|,\qquad
+ \A_E=\frac{\#\Sha(E/\Q)\prod_{p\mid N}c_p}{t^2}.
+\]
+Here $\Sha$ is the kernel of localization in first cohomology
+and $c_p=\#\Phi_p(\F_p)$ for the N\'eron component group $\Phi_p$.
+Use the full real bilinear height $H_\infty$ with diagonal
+$\lim_{j\to\infty}4^{-j}h_x(2^jP)$, where $h_x$ is logarithmic
+projective height. Write $R_E=\det(H_\infty(P_i,P_j))$.
+
+\begin{center}
+\textbf{Notation table}\par\smallskip
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Convention\\
+\midrule
+$\ell,\ p,\ q$ & Calibration prime, bad prime, tame prime, respectively\\
+$\zeta,\ \pi,\ \Oc$ & Primitive $\ell$th root, $1-\zeta$, $\Z_\ell[\zeta]$, with $v_\pi(\pi)=1$\\
+$h,\ s$ & Squarefree tame modulus and its number of prime factors\\
+$n_q,\ a_q$ & $\#E(\F_q)$ and $q+1-n_q$\\
+$d_h,\ b_h$ & $\prod_{q\mid h}n_q$ and $\prod_{q\mid h}(a_q-2)$\\
+$H_h,\ I_h$ & $(\Z/h)^\times/((\Z/h)^\times)^\ell$ and augmentation ideal in $\Z_\ell[H_h]$\\
+$V_h,\ C(v)$ & $\Hom(H_h,k)$ and the tame contact matrix for $v$\\
+$\gamma,\ D$ & Class of $1+\ell$ and reduced cyclotomic contact matrix\\
+$\alpha,\ e_\alpha$ & Ordinary unit root and $(1-\alpha^{-1})^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Bars indicate reduction or complex conjugation as appropriate.
+In analytic integrals and exponentials we write $\pi_{\R}$ for the
+real circle constant, reserving $\pi$ for the uniformizer.
+Identify $k$ additively with $\mu_\ell$ by $i\mapsto\zeta^i$ and
+with $(\Q/\Z)[\ell]$ by $i\mapsto i/\ell$. For a group element
+we use either its name or square brackets in the group ring.
+
+\subsection{Arithmetic hypotheses and imported statements}\label{inputs}
+Assume $\Sha(E/\Q)$ finite of order prime to $\ell$,
+$\ell\nmid\#\Phi_p(\overline{\F}_p)$ for every $p\mid N$, and
+$\operatorname{im}\bar\rho_{E,\ell}=\mathrm{GL}_2(k)$. In particular
+$\ell\nmid t$. Require $q\nmid N$, $q\equiv1\bmod\ell$ and
+$\ell\nmid n_q$ for each $q\mid h$. Allow $h=1$. Write $f_E$ for
+the normalized newform. At level $m$ prime to $N$ use
+\begin{equation}\label{symbols}
+ [x]^+=\Omega^{-1}\Re\left(2\pi_{\R} i\int_{i\infty}^{x} f_E(w)\,dw\right),
+ \qquad \Theta_m=\sum_{a\in(\Z/m)^\times}[a/m]^+[a^{-1}].
+\end{equation}
+We use the same letter after projection. At level one the single
+coefficient is $L(E,1)/\Omega$. Assume $\ell$-integrality at all
+tame levels in use, including enlargements. We prove sufficiency of
+$\ell^2\nmid N$ below. All units occur in \eqref{symbols}.
+
+We use the following statements as hypotheses wherever indicated.
+Appendix~\ref{anchors} identifies the precise passages.
+\begin{itemize}
+\item[(BSD)] Assume the order and exact coefficient formula of
+\cite[Theorem 1.1]{BSD}, as quoted in \cite{EQ}, over $\Q$ and
+the cyclic fields used below, including finiteness of $\Sha$.
+Over $\Q$ the order is $r$ and
+$L^{(r)}(E,1)/r!=\Omega R_E\A_E$. Over a totally real field use
+summed heights and the product of real periods divided by the
+square root of the absolute discriminant when $\omega$ stays minimal.
+\item[(Art)] Assume the component rank statement of \cite{EQ}.
+A character has central order equal to its multiplicity in the
+complexified Mordell--Weil group. We use the Dirichlet twist with
+good coefficients $a_j\psi(j)$ at primes $j$ away from both
+conductors, with geometric Frobenius value $\psi(j)$ and arithmetic
+Frobenius value $\bar\psi(j)$.
+\item[(CT)] Use the integral biextension construction, trace-fiber
+description of the Cassels--Tate pairing and tame reduction formula
+of \cite{EQ}, specified in Section~\ref{tame}. The pairing convention
+is that of \cite[\S3.1 and Proposition 32]{PS}.
+\item[(EQ)] Assume tame calibration and contact distribution
+from \cite{EQ}. Fix generators $g_q$ of the local factors of $H_h$,
+dual exponent maps $\log_q$ and matrices $C_q$. For $v\in V_h$ set
+$\psi_v(a)=\zeta^{v(a)}$, $C(v)=\sum v(g_q)C_q$ and
+$\C_h=\sum C_q(1-g_q)$ over $I_h/I_h^2$. The maps $C$ become
+surjective onto $\Sym_r(k)$ after tame enlargement, and nonsingular
+prime specializations exist. For $\psi=\psi_v\ne1$ of primitive
+conductor $m$ put
+\[
+ \theta_\psi=\frac{g(\bar\psi)L(E,\psi,1)}{\Omega},\qquad
+ g(\bar\psi)=\sum_{a\bmod m}\bar\psi(a)\exp(2\pi_{\R} ia/m).
+\]
+The same definition will apply at wild conductors. The tame statements
+with $u=u(E,\ell)\in k^\times$ are
+\begin{equation}\label{eqinput}
+ \theta_\psi/\pi^r\bmod\pi=u b_m\det C(v),\qquad
+ [\Theta_h]_r=u b_h\det\C_h\quad(r>0).
+\end{equation}
+The second assertion includes $\Theta_h\in I_h^r$. Brackets with
+subscript $r$ mean reduction modulo $I_h^{r+1}$.
+\end{itemize}
+
+\subsection{Relation to previous work}
+The refined conjecture of Mazur and Tate \cite[Conjecture 4]{MT}
+and Tan's formula \cite[(44)]{Tan} motivate the question of scale.
+Derived regulators and Heegner constructions provide related settings
+\cite{BD94,BD96}. For approaches through derivatives of Kato classes
+and through augmentation and Fitting ideals see \cite{BKS,BH}.
+The comparison in Section~\ref{tame} specifies the changes of
+convention needed before applying any such formula. We do not
+identify all their height conventions with ours.
+
+Theorem~\ref{thmB} makes the weighted interpolation of EQ explicit
+and gives a coefficient extraction for untwisted symbols. Theorem~\ref{thmC}
+locates the missing unit in an integral group ring. The filtration,
+gluing algebra and Theorem~\ref{thmD} are independent of the arithmetic
+hypotheses. Theorem~\ref{thmE} uses all four inputs. Its two corollaries
+separate an infinite-layer vanishing condition from a signed comparison
+of heights. Theorem~\ref{thmF} tests the conclusions in ranks zero
+through two. Throughout, a symbol $p$ in a cited title retains the
+original author's notation.
+
+\section{Tame contact and changes of convention}\label{tame}
+\subsection{Frames and trace classes}
+For a degree-$\ell$ cyclic field $K$ cut out by a character $\psi$,
+write $X=\operatorname{Res}_{K/\Q}E_K$, $A=\ker(\Tr:X\to E)$ and
+$\tau_P=[\Tr^{-1}(P)]$. Choose the generator $\sigma$ corresponding
+to exponent one under $\psi$, using the positive action on roots
+of unity. The shift $S$ sends coordinate $i$ to $i+1$ in $\sigma$-order.
+On conjugate tuples it replaces the initial point by its
+$\sigma^{-1}$-translate. Identify $E$ with its dual by the negative
+principal polarization $\lambda(P)=[P]-[O]$. Then
+\[
+ j=S-1:A^\vee=X/\operatorname{diag}E\xrightarrow{\sim} A,
+ \qquad C_\psi(P,Q)=\langle\tau_P,j^{-1}\tau_Q\rangle_{\rm CT}.
+\]
+Indeed consecutive differences have kernel the diagonal and give
+every tuple of sum zero by partial sums. The formula applies when
+the trace fibers are locally soluble. They are killed in cohomology
+by $\ell$ since the diagonal has trace $\ell$. At a single tame
+prime take $\psi(a)=\zeta^{\log_q(a)}$. For several primes the
+local calculation below gives the sum in Section~\ref{inputs}.
+
+Take an even $M\equiv1\bmod\ell$ killing every geometric component
+group. By (CT), $\mathcal P_M=(1,M\lambda)^*\mathcal P_E$ for the
+Poincar\'e bundle extends over the N\'eron models. Choose integral
+frames $h_M(P_i,P_j)$ symmetrically and extend by both biextension
+laws. Frames at $(U,Q)$ multiplicative in $Q\in\mathcal Y$ give
+\[
+ 0\longrightarrow T=\Hom(\mathcal Y,\mathbf G_m)
+ \longrightarrow J_M\longrightarrow E\longrightarrow0 .
+\]
+The homomorphism $P\mapsto h_M(P,-)$ reduces to $v_P$ at $q$.
+Define
+\[
+ W_q(P,Q)=(n_qv_P)(Q)\in\F_q^\times,\qquad
+ \iota_q(a)=[a]_q-1\in I_h/I_h^2
+\]
+using the local factor for $[a]_q$. The torus law is multiplicative.
+Set
+\[
+ \mathcal R_h^+=\sum_{q\mid h}n_q^{-1}\iota_q(W_q),\qquad
+ \mathcal T_h=\sum_{q\mid h}(d_h/n_q)\iota_q(W_q).
+\]
+The first expression divides in $k$. The second multiplies the
+first argument of the frame by $d_h$ before taking local values.
+
+\begin{theorem}[Tame comparison and orientation]\label{thmA}
+Under (CT), $W_q$ is symmetric and bimultiplicative for the chosen
+frames, and in $k$ one has
+\begin{equation}\label{W}
+ C_q(P,Q)=n_q^{-1}\log_q W_q(P,Q),\qquad
+ (a_q-2)C_q(P,Q)=-\log_q W_q(P,Q).
+\end{equation}
+For $r\ge1$, $\mathcal R_h^+=-\C_h$. Assuming (EQ), replacing
+$[a^{-1}]$ by $[a]$ gives
+\begin{equation}\label{dir}
+ [\Theta_h^{\rm dir}]_r=(-1)^s u d_h\det\mathcal R_h^+
+ =(-1)^s u d_h^{1-r}\det\mathcal T_h .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Bimultiplicativity follows from the two laws. For symmetry compare
+multiplication by $n=n_q$ in the two variables, using the interchange
+of the symmetric frames. The ratio of these trivializations on
+$n$-torsion is the biextension commutator, i.e.\ the Weil pairing
+up to inversion and the power $M$. Here it is trivial even if the
+residue characteristic divides $n$. Indeed write
+$E(\F_q)=C_a\oplus C_b$, $a\mid b$, $ab=n$. On the two generators
+the two trivializations coincide by multiplying first by $a$ in
+the first variable and $b$ in the second. Interchange gives the
+same scalar in either order, since over an axis the other law is
+ordinary powering. On equal generators the alternating commutator
+is one. Bilinearity proves the assertion.
+
+Choose $\ell U=\bar P$ in $E(\F_q)$ and a lift $\widetilde U$ to
+$J_M(\F_q)$, possible since the torus is split. With
+$w=\ell\widetilde U-v_P$, the reduction formula (CT) reads
+$C_q(P,Q)=-\log_q w(Q)$. The sign comes from local reciprocity
+sending a unit to its inverse residue label when unramified
+uniformizers give arithmetic Frobenius. Multiplication by $n$ gives
+\[
+ w(Q)^n=(n\widetilde U)(Q)^\ell W_q(P,Q)^{-1}.
+\]
+Taking exponents proves the first equality of \eqref{W}. The second
+uses $a_q-2=q-1-n_q$. Changing a lift adds an $\ell$th power to
+the multiplicative calculation, and integral global frames differ
+by signs, killed by $\log_q$.
+
+Since $\iota_q(a)=\log_q(a)(g_q-1)$, \eqref{W} gives the sign of
+$\mathcal R_h^+$. Inversion acts by $-1$ on $I_h/I_h^2$ and hence
+by $(-1)^r$ on degree $r$. This cancels the sign from the matrix.
+Every positive piece is killed by $\ell$ since $g_q^\ell=1$.
+We can therefore use $b_h\equiv(-1)^s d_h\bmod\ell$ in
+\eqref{eqinput}. Finally $\mathcal T_h=d_h\mathcal R_h^+$.
+\end{proof}
+
+\begin{proposition}[Narrow index cancellation]\label{narrow}
+Put $B_h=\prod_{p\mid N}\Phi_p(\F_p)\times\prod_{q\mid h}E(\F_q)$,
+$Y_h=\ker(Y\to B_h)$ and $t_h=\#(Y_h)_{\tor}$. With compatible
+orientations on the free parts, any bilinear regulator satisfies
+\[
+ \frac{\#\coker(Y\to B_h)}{t t_h}\det R(Y,Y_h)
+ =\frac{d_h\prod_{p\mid N}c_p}{t^2}\det R(Y,Y).
+\]
+\end{proposition}
+\begin{proof}
+For $i=[Y:Y_h]$ the cokernel has order $\#B_h/i$.
+The free index is $i/(t/t_h)$ by quotienting by torsion.
+This is the determinant multiplier in the second argument.
+\end{proof}
+
+\begin{proposition}[Periods and integrality]\label{period}
+Write $c_\infty=\#\pi_0(E(\R))$ and $\Omega_0$ for the connected
+real period. Then $\Omega=c_\infty\Omega_0$ and the real projection
+of the period lattice is $(\Omega/2)\Z$. For a parametrization
+$\varphi$ with $\varphi^*\omega=c_\varphi\,2\pi_{\R} i f_E(w)\,dw$ the
+real integral along the image path must be divided by
+$c_\varphi\Omega$. If $\ell^2\nmid N$ all symbols in
+\eqref{symbols} with $(m,N)=1$ are $\ell$-integral.
+\end{proposition}
+\begin{proof}
+Translation identifies the real components. Conjugation on a lattice
+basis starting with $\Omega_0$ lets the second generator have real
+part $0$ or $\Omega_0/2$. The fixed locus on the quotient has two
+components in the first case and one in the second. This gives both
+period identities. The path formula is pullback of differentials.
+
+For the optimal curve the Manin constant is an $\ell$-unit by
+\cite[Theorem 1.2]{Ces}. A least-degree rational isogeny from $E$
+to it has degree prime to $\ell$, since otherwise residual
+irreducibility forces the kernel to contain $E[\ell]$, contradicting
+minimality after factoring out $[\ell]$. The dual isogeny then
+shows that both differential factors are units, as is the real
+period ratio by integration over the real kernel and image.
+The cusp $a/m$ is equivalent to zero, and its image relative to
+infinity is rational torsion by \cite[Theorem 2.1.3]{Cremona}.
+The optimal curve has no rational $\ell$-torsion. Multiplication
+by a unit thus gives a period, and real projection costs at most
+a factor two. This argument includes $m=h\ell^2$ when $\ell\nmid N$.
+\end{proof}
+Replacing $\Omega$ by $\Omega'$ and weighting the sum by $\kappa$
+multiplies the coefficients by $\kappa\Omega/\Omega'$.
+For $h>2$ taking one representative per sign pair halves the
+projected sum. In particular a connected denominator and this
+halving give $c_\infty/2$. No separate Manin constant or real
+component factor enters $\A_E$.
+
+\begin{corollary}[Universal convention conversion]\label{conversion}
+Suppose $r\ge1$, (CT) and (EQ) hold, and some $v\in V_h$ gives
+$\det C(v)\ne0$. Suppose an external identity, after projection,
+uses $\Theta_h^X=c_X\sum_a[a/h]^+[a^\epsilon]$ and
+$R_h^X=d_X\mathcal R_h^+$ with $c_X\in\Z_\ell^\times$,
+$\epsilon=\pm1$ and $d_X,k_X\in k$. Then
+\[
+ [\Theta_h^X]_r=k_X\A_E d_h\det R_h^X
+ \quad\Longleftrightarrow\quad
+ u=\bar c_X^{-1}k_X(-1)^s(d_X/\epsilon)^r\bar\A_E .
+\]
+\end{corollary}
+\begin{proof}
+By \eqref{dir} the left member of the proposed identity is
+$\bar c_X\epsilon^r(-1)^s u d_h\det\mathcal R_h^+$. Evaluation
+at $v$ divided by $\pi^r$ has determinant factor
+$(-1)^r\det C(v)\ne0$, so scalar cancellation is valid. The reverse
+implication follows by substitution.
+\end{proof}
+At $F_1$ of Section~\ref{examples}, $\ell=5$, $q=191$ and
+$P=(13,33)$, one finds $n_q=188$, $a_q=4$, $b_q=2$,
+$5(66,131)=\bar P$ and $\Psi_5(66,131)=36$ for the division
+polynomial. Since $36^{38}=1$ in $\F_{191}$, the diagonal formula
+of Appendix~\ref{certs} gives $C_{191}(P,P)=0$. All specializations
+therefore vanish at this conductor. A family of identities can use
+a larger modulus only if it supplies the identity and its constants
+there as well.
+
+\section{Detection and untwisted moments}
+Let $H=C_\ell^s$, $R=\Z_\ell[H]$, $I=\ker\aug$ and $t_i=1-g_i$
+for generators of the cyclic factors. Use $t^e=\prod_i t_i^{e_i}$
+with $0\le e_i<\ell$, and write $|e|=\sum e_i$.
+\begin{theorem}[Weighted filtration and moments]\label{thmB}
+For every $r\ge1$,
+\begin{align}
+ I^r&=\bigoplus_{e\ne0}\ell^{\max(0,\lceil(r-|e|)/(\ell-1)\rceil)}
+                 \Z_\ell t^e,\label{weight}\\
+ I^r/I^{r+1}&=\bigoplus_{\substack{e\ne0,\ j\ge0\\ |e|+j(\ell-1)=r}}
+                 k\,[\ell^jt^e]_r .\label{basis}
+\end{align}
+Evaluation by $\psi_x(g_i)=\zeta^{x_i}$ divided by $\pi^r$ modulo
+$\pi$ embeds this piece into functions of $x\in k^s$, sending
+the displayed basis to $(-1)^jx^e$.
+
+For $H=H_h$ and $r=\operatorname{rank}Y>0$, assume (EQ).
+For arbitrary $L_i\in V_h$ the following equality holds in $k$,
+with $C_{L_i}=C(L_i)$.
+\begin{equation}\label{mom}
+\begin{aligned}
+ \mathcal M_h(L_1,\ldots,L_r)
+   &:=\sum_{a\in(\Z/h)^\times}[a/h]^+\prod_i L_i(a)\\
+   &=u b_h[X_1\cdots X_r]\det\left(\sum_i X_i C_{L_i}\right).
+\end{aligned}
+\end{equation}
+\end{theorem}
+\begin{proof}
+The change from powers of $g_i$ to powers of $t_i$ is triangular
+with unit diagonal up to signs. The relation $(1-t_i)^\ell=1$
+expresses $t_i^\ell$ as $-\ell t_i$ times a polynomial of constant
+term one, a unit since $R/\ell$ has nilpotent augmentation ideal
+and $R$ is complete. Hence $\ell I^a\subset I^{a+\ell-1}$ for
+$a\ge1$. This proves containment of the indicated lattice in $I^r$.
+Conversely every monomial of degree at least $r$ reduces by replacing
+$t_i^\ell$ with a sum of $\ell$-multiples of $t_i^b$,
+$1\le b<\ell$. This strictly lowers degree while preserving or
+increasing the weight $|e|+(\ell-1)v_\ell(\text{coefficient})$.
+Addition cannot lower the minimum. This proves \eqref{weight}.
+Successive exponents give \eqref{basis}.
+
+Now $(1-\zeta^{x_i})/\pi\equiv x_i$ and
+$\ell/\pi^{\ell-1}\equiv\prod_{a=1}^{\ell-1}a=-1\bmod\pi$
+by the cyclotomic product. For fixed $e$ there is at most one $j$.
+The reduced monomials are independent as functions, by applying the
+univariate root bound in each variable. In particular for an
+augmentation-zero element, divisibility of all evaluations by
+$\pi^r$ implies membership in $I^r$. Otherwise the smallest
+nonzero weight would be detected at a character.
+
+For \eqref{mom} use the algebra $k[X_1,\ldots,X_r]/(X_i^2:1\le i\le r)$.
+The rule $[a]\mapsto\prod_i(1-X_iL_i(a))$ is multiplicative. Its
+image on $[a^{-1}]$ has plus signs, and it kills $I^{r+1}$.
+The linear part of the image of $\C_h$ is $\sum_i X_i C_{L_i}$.
+Only linear parts contribute to degree $r$ of its determinant.
+Taking the squarefree coefficient in \eqref{eqinput} proves the claim.
+\end{proof}
+After enlargement one may prescribe $C_{L_i}$ to be the individual
+diagonal matrix units. Then $u=b_h^{-1}\mathcal M_h$ without a
+twisted central value or division by $r!$. This works even when
+$r\ge\ell$. For $r=2$ and $L_1=L_2$, the extracted determinant
+coefficient is $2\det C_{L_1}$.
+
+\section{An integral obstruction}
+\subsection{Gluing and isogenies}
+Fix $r>0$ and a nonsingular prime specialization in (EQ).
+Choose $d_\psi\in\Z_\ell^\times$ lifting $b_q\det C_\psi$ and set
+\[
+ B_\psi=\theta_\psi/(\pi^r d_\psi),\qquad
+ \Delta(E,\ell)=u(E,\ell)\bar\A_E^{-1}.
+\]
+\begin{theorem}[Integral obstruction and invariance]\label{thmC}
+For $C_\ell=\langle g\rangle$, evaluation at $1,\zeta$ identifies
+\[
+ \Z_\ell[C_\ell]=\Z_\ell\times_k\Oc,\qquad
+ \Z_\ell[C_\ell]^\times=\Z_\ell^\times\times_{k^\times}\Oc^\times .
+\]
+Under (EQ), $\Delta=1$ precisely when
+$(\A_E,B_\psi)\in\Z_\ell[C_\ell]^\times$. This test is independent
+of all the displayed choices. Under (BSD), (CT) and (EQ) for both
+curves, $\Delta(E',\ell)=\Delta(E,\ell)$ for every rational isogeny
+$E\to E'$, including those of degree divisible by $\ell$.
+\end{theorem}
+\begin{proof}
+The two factors of $X^\ell-1$ over $\Q_\ell$ give injectivity
+by torsion freeness. The coordinates necessarily agree in $k$.
+If $b-a=(\zeta-1)c$, lift $c$ to $f(\zeta)$ with
+$f\in\Z_\ell[X]$. Then $a+(g-1)f(g)$ lifts $(a,b)$.
+Coordinatewise inverses preserve agreement for units.
+Since $B_\psi\bmod\pi=u$, this proves the obstruction assertion.
+An integral basis change contributes a determinant square of one.
+Powering a character by $a\in k^\times$ scales the leading
+residue and determinant by $a^r$, by conjugacy and linearity.
+Changing $\zeta$ to $\zeta^a$ for fixed character scales both by
+$a^{-r}$. These choices leave the test unchanged.
+
+First let $\phi$ have degree $d$ prime to $\ell$. Write $U$ for
+its matrix on free parts and $j_0=|\det U|$. This index is an
+$\ell$-unit by the dual isogeny. Functoriality of the trace fibers
+sends $\tau_P$ to $\tau_{\phi P}$. The shift commutes with $\phi$,
+and the pullback of the negative polarization is $d\lambda$.
+Cassels--Tate adjunction and real height functoriality therefore give
+\[
+ U^t C_{\psi,E'} U=d C_{\psi,E},\qquad
+ j_0^2 R_{E'}=d^r R_E .
+\]
+For $\phi^*\omega'=c_\phi\omega$, real kernel size $k_\infty$
+and real image index $i_\infty$, integration gives
+$\Omega/\Omega'=k_\infty/(|c_\phi|i_\infty)$, an $\ell$-unit.
+The newform and good point counts are unchanged. Comparing
+\eqref{eqinput} at a nonsingular prime and comparing (BSD) give
+\[
+ u(E',\ell)=\overline{\left(\frac{\Omega}{\Omega'}
+                 \frac{j_0^2}{d^r}\right)}u(E,\ell),\qquad
+ \A_{E'}=\frac{\Omega}{\Omega'}\frac{j_0^2}{d^r}\A_E .
+\]
+If $\ell\mid d$, the kernel meets $E[\ell]$ nontrivially, hence
+contains it by irreducibility. Iteration factors $\phi$ through
+$[\ell^a]$ followed by a prime-to-$\ell$ isogeny. The factors
+$\ell^{2ar}$ in $j_0^2$ and $d^r$ cancel in $\Q^\times$ before
+reduction. Apply the preceding comparison to the remaining map.
+\end{proof}
+
+\begin{proposition}[Rank zero]\label{rzero}
+For $r=0$ under (BSD) and (EQ), $u=\bar\A_E$.
+\end{proposition}
+\begin{proof}
+Hecke distribution, proved in \eqref{hecke} below, gives the exact
+identity $\aug\Theta_h=b_h L(E,1)/\Omega$ in $\Z_\ell$.
+At a prime level the character value reduces to this augmentation
+modulo $\pi$. Cancel $\bar b_q$ in \eqref{eqinput} with empty
+determinant one and invoke (BSD). Degree zero is $\Z_\ell$, so
+replacing $b_h$ there by $(-1)^sd_h$ before reduction is invalid
+in general.
+\end{proof}
+
+\subsection{Which data lose the unit?}
+\begin{proposition}[Formal non-identifiability]\label{formal}
+Fix positive rank, tame groups, Euler factors and linear contacts
+as in (EQ), with a nonsingular test. Consider the groupoid whose
+objects are families $T_h\in I_h^r$ satisfying tame projection
+\eqref{hecke}, prescribed character valuations (including infinity)
+and $[T_h]_r=a b_h\det\C_h$ for some common $a\in k^\times$.
+We may also prescribe the principal ideals of the evaluations.
+Arrows are simultaneous scalar multiplications by $\Z_\ell^\times$.
+On any nonempty such system of data the possible leading scalars
+form a free transitive $k^\times$-set.
+\end{proposition}
+\begin{proof}
+The nonsingular test makes $a$ unique for each object. Every scalar
+$c\in\Z_\ell^\times$ preserves the constraints and sends $a$ to
+$\bar c a$. Reduction is surjective with kernel $1+\ell\Z_\ell$.
+This gives precisely the asserted action on scalars.
+\end{proof}
+Even prescribing relative norms of nontrivial character values from
+$\Q_\ell(\zeta)$ to $\Q_\ell$ allows every Teichm\"uller scalar,
+whose norm is its $(\ell-1)$st power. Such lifts need not be rational.
+For rational systems with global cyclotomic norms the same reasoning
+still allows $-1$. The groupoid does not impose realization by a
+fixed normalized newform, a period comparison or a specified Kato
+generator. In particular this argument limits what can be inferred
+from homogeneous data alone. Kato's classes \cite{Kato} and the
+characteristic lengths in EQ would require a comparison of generators
+to furnish a scale in this argument.
+
+\begin{proposition}[Conditional determinant-line criterion]\label{line}
+Let $R=\Z_\ell[H_h]$, $I=I_h$, $r>0$, with a nonsingular test.
+Suppose an integral based two-term complex in degrees zero and one
+has square differential
+\[
+ T=\begin{pmatrix}A&B\\ C&F\end{pmatrix},\qquad
+ A\bmod I\text{ invertible},\quad B,C,F\equiv0\bmod I,\quad
+ F\text{ of size }r .
+\]
+Assume a common determinant trivialization gives
+$\Theta_h=\eta\det T$ for $\eta\in R^\times$,
+$\aug(\eta\det A)\equiv b_h\A_E\bmod\ell$, and that the connecting
+map on the last $r$ kernel and cokernel basis vectors is $\C_h$.
+Use the convention lift, apply $T$, then project modulo $I^2$.
+Then (EQ) implies $\Delta=1$.
+\end{proposition}
+\begin{proof}
+The last columns lift the kernel. Projection out of the first block
+gives $F\bmod I^2$ for the connecting map with the stated sign.
+Every Leibniz term uses $r$ entries in $I$ from the bottom rows.
+A permutation crossing blocks also uses a top-right entry in $I$.
+Hence $[\det T]_r=\aug(\det A)\det(F\bmod I^2)$. Equivalently
+one may invert $A$ over $R/I^{r+1}$ since the residual ideal is
+nilpotent. The hypotheses now give
+$[\Theta_h]_r=\bar\A_E b_h\det\C_h$. Evaluate at the nonsingular
+test and use \eqref{eqinput}.
+\end{proof}
+This is a sufficiency criterion. We assume the presentation, bases
+and normalized comparison together. Characterwise comparisons do
+not supply these integral identifications.
+
+\section{Rigidity and transfer over finite fields}
+Degree means total degree of the unique representative with each
+exponent below $\ell$. Such representatives exist by $x^\ell=x$
+and are unique by the root bound. Affine substitution followed by
+reduction never increases degree.
+
+\begin{theorem}[Determinant rigidity and one-direction transfer]\label{thmD}
+Let $V$ be a finite-dimensional $k$-space, $r\ge1$,
+$L:V\to\Sym_r(k)$ surjective and linear, and $F:V\to k$ a polynomial
+function of degree at most $r$.
+\begin{enumerate}
+\item If $F$ and $\det L$ have the same zero set, then
+$F=c\det L$ for a unique $c\in k^\times$.
+\item Suppose $V_0\subseteq V$ is a subspace, $L|_{V_0}$ is
+surjective, $F|_{V_0}=c\det(L|_{V_0})$ for $c\in k$, and
+$\det L(x)=0$ implies $F(x)=0$. Then $F=c\det L$ everywhere.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first assertion choose a linear section of $L$. With columns
+$b_i$ of a basis matrix $B$, restrict to inverse images of
+$\sum_i t_i b_i b_i^t$, keeping arbitrary kernel coordinates.
+Each monomial must involve every $t_i$ by vanishing on $t_i=0$.
+Thus the restriction is $c_B\prod_i t_i$ with $c_B\ne0$, independent
+of kernel coordinates. The quotient by the determinant is
+$c_B/(\det B)^2$. This proves the claim already for $r=1$.
+
+To compare bases differing on two columns, use the chosen section
+with zero kernel coordinates. Replace the corresponding diagonal
+pair by a symmetric block $\mat{x}{z}{y}$. Extract the product of
+the other $r-2$ coordinates by the same hyperplane argument. The
+remaining polynomial has degree at most two and vanishes exactly
+on $xy=z^2$, as seen by setting the other entries to one.
+The coordinate axes with $z=0$ leave only
+\[
+ axy+bxz+cyz+dz^2+ez .
+\]
+At $x=0$, $z\ne0$ this must be nonzero for all $y$, forcing $c=0$.
+Likewise $b=0$. At $(1,z^2,z)$ with $z=\pm1$ we obtain $e=0$ and
+$d=-a$. Thus the quotient is constant throughout the invertible
+part of this block. Two-column operations generate $\mathrm{GL}_r(k)$,
+so the quotient is independent of $B$. Every symmetric form is
+diagonalizable by congruence. Indeed a nonzero form admits a vector
+of nonzero self-pairing by polarization, and one splits off its
+orthogonal complement recursively. This finishes the first part.
+
+For the second, choose a linear section $s_0$ valued in $V_0$.
+Write $x=w+s_0(X)$ with $w\in\ker L$. Decompose
+$X=\sum_{i=1}^r H_i$ by congruence with each $H_i$ of rank at most
+one. The alternating sum
+\[
+ \sum_{J\subseteq\{1,\ldots,r\}}(-1)^{r-|J|}
+ F\left(w+\sum_{i\in J}s_0(H_i)\right)
+\]
+is independent of $w$. In the polynomial with direction parameters
+$t_i$ the difference kills terms missing any $t_i$, and the degree
+bound leaves only $\prod_i t_i$ with constant coefficient.
+Every proper subsum has singular image. Thus the sum is $F(x)$
+and at $w=0$ it is $c\det X$. No division by a factorial occurs.
+\end{proof}
+
+\begin{remark}[Sharpness]
+On $\mat{a}{b}{c}$ over $\F_3$ the quadratic $b(a-c)$ vanishes
+whenever $ac=b^2$, since $b\ne0$ then forces $a=c$. It vanishes
+at the identity and is nonzero at $(a,b,c)=(1,1,0)$. Thus
+one-sided vanishing alone does not suffice. Nor can linearity be
+dropped in the first assertion, as $F(x,y)=x$ and
+$L(x,y)=x(1+y^2)$ over $\F_3$ show in rank one.
+\end{remark}
+
+\section{Cyclotomic calibration in positive rank}\label{wild}
+Assume the hypotheses of Section~\ref{inputs} with all four
+arithmetic inputs, and in addition
+\[
+ r\ge1,\qquad \ell\nmid N,\qquad a_\ell\not\equiv0,1\bmod\ell .
+\]
+Thus the reduction is ordinary and $E(\F_\ell)[\ell]=0$.
+Let $\alpha$ be the unit root of $X^2-a_\ell X+\ell$ and
+$\bar e=(1-\bar\alpha^{-1})^2\ne0$. Write $C_\ell$ for the
+order-$\ell$ quotient of $(\Z/\ell^2)^\times$ with generator
+$\gamma=[1+\ell]$. For a local unit $a$ define
+\[
+ Q_\ell(a)=\frac{a^{\ell-1}-1}{\ell}\bmod\ell,\qquad
+ \mathcal L_\ell(a)=-Q_\ell(a)
+   =\frac{\log_\ell(a)}{\log_\ell(1+\ell)}\bmod\ell .
+\]
+Here $\log_\ell(\ell)=0$. The equality follows by applying the
+logarithm to $a^{\ell-1}$ modulo $\ell^2$. Thus
+$\mathcal L_\ell(1+\ell)=1$ and $\chi(a)=\zeta^{\mathcal L_\ell(a)}$
+is the oriented first cyclotomic character. Put
+$\psi_{v,z}=\psi_v\chi^z$ for $(v,z)\in V_h\oplus k$.
+
+For $m\mid m'$ let $\operatorname{pr}_m^{m'}$ be projection on the
+full unit group rings and $\nu_m^{m'}[a]=\sum_{b\equiv a\bmod m}[b]$
+with $b$ ranging over units modulo $m'$. Project
+\begin{equation}\label{stab}
+ \alpha^{-2}\Theta_{h\ell^2}-
+ \alpha^{-3}\nu_{h\ell}^{h\ell^2}\Theta_{h\ell}
+ \quad\text{to }\Z_\ell[H_h\times C_\ell]
+ \quad\text{and call the image }\mathbf T_h .
+\end{equation}
+It is integral by Proposition~\ref{period}. Define the leading tests
+\begin{equation}\label{Fdef}
+ F_h(v,z)=\frac{\psi_{v,z}(\mathbf T_h)}{\pi^r b_h}\bmod\pi,
+ \qquad F_{\cyc}(1)=\frac{\chi(\mathbf T_1)}{\pi^r}\bmod\pi .
+\end{equation}
+
+\begin{theorem}[Finite-layer calibration]\label{thmE}
+Every cyclic degree-$\ell$ extension $L/\Q_\ell$ of conductor
+$\ell^2$ satisfies
+\[
+ N_{L/\Q_\ell}E(L)=E(\Q_\ell),\qquad
+ H^1(\Gal(L/\Q_\ell),E(L))=0 .
+\]
+There is a symmetric form $D$ on $Y/\ell Y$, independent of
+$\psi_v(\ell)$, such that for every nontrivial mixed character
+$C_{\psi_{v,z}}=C(v)+zD$. Its diagonal is given by
+\eqref{fermat}. The tests \eqref{Fdef} are defined and
+\begin{equation}\label{transfer}
+ F_h(v,z)=\bar e\,u(E,\ell)\det(C(v)+zD).
+\end{equation}
+In particular, if $\det D\ne0$, then in $k^\times$
+\begin{equation}\label{calibration}
+ u(E,\ell)=\frac{F_{\cyc}(1)}{(1-\bar\alpha^{-1})^2\det D}.
+\end{equation}
+\end{theorem}
+We prove the theorem in steps. We first calculate the restriction
+to the tame subspace. Then we determine the singular locus needed
+for Theorem~\ref{thmD}.
+
+\subsection{Distribution with a repeated prime}
+For a prime $j\nmid N$ the full group rings satisfy
+\begin{equation}\label{hecke}
+ \operatorname{pr}_m^{mj}\Theta_{mj}=
+ \begin{cases}
+ (a_j-[j]-[j]^{-1})\Theta_m,&j\nmid m,\\
+ a_j\Theta_m-\nu_{m/j}^m\Theta_{m/j},&j\mid m .
+ \end{cases}
+\end{equation}
+Indeed integrating the Hecke eigenrelation gives
+$\sum_{i=0}^{j-1}[(a+im)/(mj)]^+=a_j[a/m]^+-[ja/m]^+$.
+If $j\nmid m$, remove the one term with numerator divisible by
+$j$, which contributes $[j^{-1}a/m]^+$ with the inverse taken
+modulo $m$. If $j\mid m$, every numerator is a unit and the last
+term is $[a/(m/j)]^+$. Collecting inverse labels gives \eqref{hecke}.
+
+Let $g_\ell=[\ell]\in H_h$ and $U=a_\ell-g_\ell-g_\ell^{-1}$.
+Projection of \eqref{stab} to the tame factor gives
+\begin{align*}
+ \operatorname{pr}_h\mathbf T_h
+ &=\{\alpha^{-2}(a_\ell U-(\ell-1))-\ell\alpha^{-3}U\}\Theta_h\\
+ &=(1-\alpha^{-1}g_\ell)(1-\alpha^{-1}g_\ell^{-1})\Theta_h .
+\end{align*}
+The two transfer multiplicities are $\ell-1$ and $\ell$ respectively,
+and $a_\ell-\ell/\alpha=\alpha$. Since
+$g_\ell+g_\ell^{-1}-2=(g_\ell-1)^2g_\ell^{-1}$,
+\eqref{eqinput} gives $F_h(v,0)=\bar e u\det C(v)$.
+For $z\ne0$ the transfer term evaluates to zero by the sum of
+a nontrivial character over its kernel of projection. Writing $m_v$
+for the tame primitive conductor, we have
+\begin{equation}\label{mixed}
+ \psi_{v,z}(\mathbf T_h)=\alpha^{-2}\theta_{\psi_{v,z}}
+ \prod_{q\mid h/m_v}(a_q-\psi_{v,z}(q)-\psi_{v,z}(q)^{-1}).
+\end{equation}
+Indeed at primitive level, summing the Fourier integrals against
+$\bar\psi(a)$ gives $g(\bar\psi)\psi(j)$ on the $j$th mode.
+This holds first above the real axis and then at the cusps by
+the Mellin integral or Abel convergence. Evenness identifies the
+real projection with the same sum by pairing $a,-a$. Adjoin the
+other primes by \eqref{hecke}.
+
+\subsection{Norms for all wild local components}
+\begin{lemma}\label{norm}
+The norm in Theorem~\ref{thmE} is surjective already on formal
+groups. The norm and cohomology conclusions require only good
+reduction and $a_\ell\not\equiv1\bmod\ell$.
+\end{lemma}
+\begin{proof}
+Put $F=\Q_\ell$. Inertia surjects onto the group of order $\ell$.
+The extension is totally ramified and the conductor-discriminant
+formula gives different exponent $2\ell-2$. Local class field
+theory gives norm units $\mu_{\ell-1}(1+\ell^2\Z_\ell)$, the
+kernel on units regardless of the character on a uniformizer.
+For a uniformizer $w$ of $L$, $N(1+w)\equiv1\bmod\ell^2$ by
+reduction. The trace-ideal formula from the inverse different
+\cite{Serre} gives
+\[
+ \Tr(\mathfrak m_L^j)=
+ \ell^{\lfloor(j+2\ell-2)/\ell\rfloor}\Z_\ell .
+\]
+Indeed containment in $\ell^a\Z_\ell$ means
+$\ell^{-a}\mathfrak m_L^j$ lies in the inverse different.
+
+Let $e_i$ be the elementary symmetric functions of the conjugates
+of $w$. Newton's identities give $e_i\in\ell^2\Z_\ell$ for
+$2\le i<\ell$, since $\Tr(w^i)$ is then in $\ell^2\Z_\ell$
+and $e_1\Tr(w)$ is also. Expanding $N(1+w)$ and using Newton's
+identity at degree $\ell$ now gives
+\[
+ \Tr(w)\equiv-N(w)\pmod{\ell^2},\qquad
+ \Tr(w^\ell)\equiv\ell N(w)\pmod{\ell^3}.
+\]
+In the latter identity $e_1\Tr(w^{\ell-1})$ and all intermediate
+products are in $\ell^3\Z_\ell$, and $\ell$ is odd.
+
+Write the formal logarithm in an integral normalized parameter as
+$\log_E(T)=\sum_{j\ge1}b_j T^j/j$ with $b_1=1$, $b_j\in\Z_\ell$.
+Then $b_\ell\equiv a_\ell\bmod\ell$. Indeed $[\ell](T)$ has no
+terms below degree $\ell$ modulo $\ell$ by Frobenius factorization.
+Comparing degree $\ell$ in
+$\log_E([\ell]T)=\ell\log_E(T)$ gives $b_\ell$ modulo $\ell$
+as the coefficient in $[\ell]$. On the special fiber
+$[\ell]=[a_\ell]\operatorname{Fr}-\operatorname{Fr}^2$ and
+$\operatorname{Fr}(T)=T^\ell$, proving the assertion.
+
+For $j\ge2$, $j\ne\ell$ the trace exponent minus $v_\ell(j)$
+is at least two. For valuation zero this is immediate, for valuation
+one use $j\ge2\ell$, and for valuation $a\ge2$ use
+$\ell^{a-1}+1-a\ge2$. The exponents tend to infinity. Thus
+\[
+ \Tr(\log_E(w))\equiv (a_\ell-1)N(w)\pmod{\ell^2}.
+\]
+This has valuation one. The formal logarithm on $E_1(F)$ identifies
+it with $\ell\Z_\ell$ since $\ell$ is odd. The compact formal
+norm image contains a topological generator, hence is all of
+$E_1(F)$. Reduction of norm is multiplication by $\ell$, invertible
+on $E(\F_\ell)$. Lifting and correcting in the formal group proves
+surjectivity. By inflation-restriction the indicated $H^1$ is the
+kernel of restriction in the Weil--Ch\^atelet group. Its dual is
+the norm cokernel on the dual curve by Tate local duality
+\cite{Milne}. This cokernel vanishes.
+\end{proof}
+
+For the field $K$ cut out by any nontrivial mixed character, local
+trace is onto everywhere. At ramified tame primes use multiplication
+by $\ell$ on reduction and unique $\ell$-divisibility on the formal
+group. At unramified places, the norm on the connected special
+fiber is onto by Lang's theorem and cyclic cohomology of a finite
+group of points. The successive formal quotients have surjective
+residue traces, so completeness lifts surjectivity. The component
+quotient is covered by the diagonal since its order is prime to
+$\ell$. Split places, including the real place, use the sum map.
+Lemma~\ref{norm} covers the remaining case. Thus $\tau_P\in\Sha(A/\Q)$.
+
+\subsection{A multiplicative formal frame}
+We use the biextension approach to heights
+\cite{MTHeight,SchI,SchII}. Let $\mathcal G$ denote the formal
+completion at zero of the good ordinary model over $\Z_\ell$.
+\begin{lemma}\label{splitting}
+The restriction of a rigidified biextension by $\mathbf G_m$ to
+$\mathcal G\times\mathcal G$ has a unique integral frame $b_{\rm can}$
+multiplicative in both variables extending the rigidifications.
+It respects symmetry whenever the biextension is symmetric.
+\end{lemma}
+\begin{proof}
+Use the second parameter $Y'$ as base over $R'=\Z_\ell[[Y']]$.
+Ordinarity makes the finite flat groups $\mathcal G[\ell^j]$
+of multiplicative type. Indeed their special fibers are the
+connected parts of ordinary torsion with \'etale Cartier dual,
+and \'etaleness lifts by finite flatness and Nakayama.
+For the extension in the first variable, torsion yields
+\[
+ 0\longrightarrow\mu_{\ell^j}\longrightarrow
+ \mathcal B_{Y'}[\ell^j]\longrightarrow
+ \mathcal G[\ell^j]\longrightarrow0 .
+\]
+A lift can be adjusted by an $\ell^j$th root fppf locally, making
+the middle term a finite flat torsor over the last term. Duality
+gives an extension of finite \'etale groups, hence finite \'etale.
+The distinguished splitting at $Y'=0$ lifts uniquely by the
+equivalence for finite \'etale schemes over the henselian pair
+$(R',(Y'))$. Dualizing gives compatible multiplicative sections,
+since restriction to lower torsion preserves the same splitting
+at zero.
+
+To pass to the limit choose a frame on the formal bidisc, possible
+over its local ring. In the first coordinate $X'$ the ideals
+$([\ell^j](X'))$ are nested and contained in
+$(\ell,X')^{j+1}$ by iteration. Representatives of the compatible
+units are Cauchy in the maximal ideal topology. Their limit is a
+unit with each prescribed reduction since the ideals are closed.
+Their intersection is zero. The first law passes to the limit
+by the same argument in two first coordinates, restricting both
+to $\ell^j$-torsion. For the second law compare the two sections
+over $\Z_\ell[[Y'_1,Y'_2]]$. Both are multiplicative in the first
+variable and coincide at $Y'_1=Y'_2=0$, so uniqueness on torsion
+gives equality. Transposition now gives symmetry by uniqueness.
+\end{proof}
+
+\subsection{Computing the local invariant}
+Fix $n$ prime to $\ell$ taking $\mathcal Y$ into $E_1(\Q_\ell)$
+and into the identity component at each bad prime. The product
+$\#E(\F_\ell)\prod c_p$ works. Write $b_M$ for the canonical
+frame of $\mathcal P_M$. Define
+\begin{equation}\label{height}
+ H_\ell(P,Q)=\frac{1}{Mn^2}\log_\ell
+ \frac{h_M(nP,nQ)}{b_M(nP,nQ)},\qquad
+ D(P,Q)=\frac{H_\ell(P,Q)}{\log_\ell(1+\ell)}\bmod\ell .
+\end{equation}
+The quotient is a unit, so $H_\ell$ takes values in $\ell\Z_\ell$.
+Both laws make this pairing bilinear. Passing to common multiples
+of $M,n$ preserves it by uniqueness of the local splitting and
+the fact that two global integral generators differ by a sign.
+The same construction on any finitely generated point lattice
+is compatible under restriction, so torsion is killed. The matrix
+$D$ is symmetric and also equals $H_\ell/\ell$ modulo $\ell$.
+
+\begin{lemma}\label{contact}
+For a nontrivial $\psi=\psi_{v,z}$ the trace contact is
+$C(v)+zD$.
+\end{lemma}
+\begin{proof}
+We detail the use of (CT) at the new ramified place. Take a rational
+section $b$ of $\mathcal P_M(-,Q)$. On the trace fiber of $P$ use
+the cyclic algebra of the function $\prod_i b(U_i)/h_M(P,Q)$
+with product by the first law. Its divisor is the norm of the
+zeroth-coordinate divisor. In the Picard quotient the cocycle on
+the generator is represented by $(MQ,0,\ldots,0)$ modulo the
+diagonal. Applying $j$ gives the coboundary of that lift of $MQ$
+in $X$, representing $\tau_{MQ}$. Thus the sum of invariants
+computes $M C_\psi(P,Q)$ by the trace-fiber description (CT).
+This divisor calculation uses only cyclicity. Local points can
+be moved off the divisor by smoothness. Replacing the rational
+frames by integral frames changes the value by a norm. The residual
+unit gives zero at unramified places and at a ramified place $w$
+gives
+\[
+ -\mathcal L_{\psi,w}\left(\frac{N(\text{frame at }(U,Q))}
+                                      {h_M(P,Q)}\right),\qquad NU=P,
+\]
+where $\mathcal L_{\psi,w}$ is the Dirichlet exponent on local
+units. The negative sign is the reciprocity sign of \eqref{W}.
+The frame ratio is well defined modulo norms, also at a limiting
+point by local constancy. At tame primes reduction gives precisely
+the reduced lift formula, weighted by $v(g_q)$.
+
+If $z\ne0$, compute instead on $nP,nQ$ and divide by $n^2$.
+A local preimage $U$ of $nP$ has $\ell\bar U=0$, so is formal.
+By Lemma~\ref{splitting},
+$N b_M(U,nQ)=b_M(nP,nQ)$. This is a frame over $\Q_\ell$
+independent of the extension. The unit character is
+$z\mathcal L_\ell$ regardless of $\psi_v(\ell)$, so reversing the
+ratio absorbs the minus sign and gives $zD$ after dividing by
+$Mn^2$. When $z=0$ there is no wild term.
+\end{proof}
+
+\begin{proposition}[Fermat quotient]\label{diag}
+On a minimal model with coefficients $a_1,a_2,a_3,a_4,a_6$, write
+$nP=(A_0/d^2,B_0/d^3)$ in lowest terms, $d>0$. Then
+\begin{equation}\label{fermat}
+ \begin{aligned}D(P,P)&=2n^{-2}Q_\ell\left(\frac{-2A_0}{2B_0+a_1A_0d+a_3d^3}\right),
+ \\ 2D(P,Q)&=D(P+Q,P+Q)-D(P,P)-D(Q,Q).\end{aligned}
+\end{equation}
+Use zero for a diagonal with $nP=O$.
+\end{proposition}
+\begin{proof}
+Use the odd parameter $T=-2x/(2y+a_1x+a_3)$ at zero.
+Rigidify $\mathcal L=\mathcal O_E([O])$ by the leading term
+of its canonical section $s_0$ in $T$. The negative polarization
+has bundle $\mathcal L_{X-Y}\mathcal L_X^{-1}\mathcal L_Y^{-1}$
+with the constant fiber at zero understood, by restriction to the
+first variable and rigidification. On the diagonal this is
+$\mathcal L_X^{-2}$. These identifications are integral on the
+identity components by the rigidified cube construction. Indeed
+on smooth connected fibers any vertical discrepancy is a multiple
+of the whole fiber, fixed by rigidification along zero.
+
+The canonical diagonal frame for $M=1$ locally is $k_0(X)^{-2}$
+for a unique frame $k_0$ normalized at zero, by Hensel's lemma
+since two is invertible. Inversion on $\mathcal L$ preserving
+the rigidification fixes this frame by uniqueness and sends $s_0$
+to $-s_0$ by its simple zero. Thus $\sigma_\ell=s_0/k_0$ is
+$T+O(T^3)$ integrally. At $R=nP$ the intersection with zero has
+order $v_w(d)$ at every finite place $w$, by the double pole of
+$x$ and the identity-component condition. Hence $s_0(R)/d$ is
+an integral global generator. On the diagonal the ratio in
+\eqref{height} is $(d/\sigma_\ell(R))^{2M}$ up to sign. It follows
+that
+\[
+ H_\ell(P,P)=-2n^{-2}\log_\ell(\sigma_\ell(R)/d).
+\]
+Since $T(R)\in\ell\Z_\ell$, $\sigma_\ell(R)/T(R)\equiv1\bmod\ell^2$.
+Substituting $T(R)/d$ gives the displayed unit, with denominator
+a unit since $\ell\mid d$ and $\ell\nmid B_0$. Now use
+$\mathcal L_\ell=-Q_\ell$ and polarization.
+\end{proof}
+
+\subsection{Valuations and Selmer control}
+Let $K$ be cut out by a nontrivial $\psi=\psi_{v,z}$, with primitive
+conductor $m$, and let $G=\Gal(K/\Q)$. Write $S_B$ for
+$\Sel_{\ell^\infty}(B/\Q)$, with local conditions from points.
+Use $S_X=\Sel_{\ell^\infty}(E/K)$ by Shapiro.
+
+\begin{lemma}\label{valuation}
+Under (Art) and (BSD),
+\[
+ v_\pi(\theta_\psi)=
+ \begin{cases}
+ r+v_\ell(\#\Sha(E/K)),&\operatorname{rank}E(K)=r,\\
+ +\infty,&\operatorname{rank}E(K)>r .
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+The only nontrivial rational irreducible of $G$ contains every
+nontrivial complex character. Thus rank growth gives the second
+case by (Art). There is no $\ell$-torsion over $K$, since a
+nonzero space of such torsion has a nonzero $G$-fixed vector.
+With no growth the free lattice is fixed. It descends integrally
+since $H^1(G,E(K)_{\tor})=0$ by prime-to-$\ell$ order. Hence
+$R_{E/K}=\ell^r R_E$ by the summed height convention.
+
+All nontrivial characters have conductor $m$. The discriminant
+is $m^{\ell-1}$ and the product of their Gauss sums is
+$m^{(\ell-1)/2}$ by pairing inverse even characters. The minimal
+differential stays minimal, by good reduction at ramified primes
+and unramified base change elsewhere. The period is therefore
+$\Omega^\ell/m^{(\ell-1)/2}$. Artin factorization of the leading
+coefficients and (BSD) yield exactly
+\[
+ \prod_{i=1}^{\ell-1}\theta_{\psi^i}
+ =\ell^r\frac{\#\Sha(E/K)}{\#\Sha(E/\Q)}
+ \frac{\prod_{w\nmid\infty}c_w(E/K)}{\prod_{p\mid N}c_p}
+ \frac{t^2}{\#E(K)_{\tor}^2}.
+\]
+In particular the discriminant cancels even when $\ell^2\mid m$.
+All component orders in the ratio are units by the geometric
+hypothesis. The left side is a norm by the rational symbol formula,
+and the unique prime above $\ell$ has residue degree one.
+\end{proof}
+
+\begin{lemma}\label{selmer}
+With $I_G$ the augmentation ideal and $\pi$ acting on $S_A$ by
+$1-S$, one has
+\[
+ S_X^G=S_E,\qquad I_G S_X\simeq\pi S_A,\qquad
+ S_A[\pi]\simeq Y/\ell Y,\qquad
+ \operatorname{rad} C_\psi=(\pi S_A)[\pi].
+\]
+Consequently $C_\psi$ is nonsingular exactly when
+$\dim_k\Sel_\ell(E/K)=r$.
+\end{lemma}
+\begin{proof}
+Inflation-restriction identifies $H^1(\Q,E[\ell])$ with
+$H^1(K,E[\ell])^G$ since $E(K)[\ell]=0$. Locally the restriction
+on Weil--Ch\^atelet groups is injective by trace surjectivity and
+duality. Thus the local Kummer conditions descend and
+$\Sel_\ell(E/K)^G=\Sel_\ell(E/\Q)=Y/\ell Y$. These finite Selmer
+groups are the $\ell$-kernels in the infinite groups, by the absence
+of rational $\ell$-torsion over either field and the Kummer sequences.
+The diagonal $S_E=Y\otimes\Q_\ell/\Z_\ell$ injects into $S_X^G$
+since it does so on $\ell$-torsion. It splits off by divisibility.
+A nonzero complementary primary group would have $\ell$-torsion,
+so $S_X^G=S_E$.
+
+The norm kills $A$, so $\Oc$ acts via $\zeta\mapsto S$. The diagonal
+identifies $A[\pi]=E[\ell]$. Under this identification any
+$\pi$-Selmer class maps on restriction to an $\ell$-Selmer class
+over $K$, since its image in $H^1(\Q,A)$ is locally trivial and
+we can push to $X$. Thus it comes from $Y/\ell Y$. Conversely the
+Kummer cocycle of $P$ maps to $\tau_P$ in $H^1(\Q,A)$ by using
+the diagonal of an $\ell$th part as origin of the fiber. This
+class is everywhere locally trivial, proving the converse.
+Since $A(\Q)[\ell]=0$, the Kummer sequence identifies this
+$\pi$-Selmer group with $S_A[\pi]$. Explicitly
+$H^1(\Q,A[\pi])\to H^1(\Q,A[\ell^\infty])[\pi]$ is an isomorphism
+by the $\pi$ sequence, and the local condition on both sides is
+vanishing in $H^1(\Q_w,A)$.
+
+Write $i:A\to X$ for inclusion. Every $\ell$-primary class of
+$\Sha(X/\Q)$ lifts to $H^1(\Q,A)$ since its trace lies in
+$\Sha(E/\Q)[\ell^\infty]=0$. The local obstruction to triviality
+of the lift lies in a local trace cokernel, hence vanishes. Taking
+the primary part gives surjectivity on $\ell$-primary $\Sha$.
+On points tensored with $\Q_\ell/\Z_\ell$, $A$ and the diagonal
+$E$ together surject since their product maps isogenously onto $X$.
+Kummer exactness gives $S_X=i_*S_A+S_E$. The map $S-1:X\to A$
+kills $S_E$ and its kernel on $S_X$ is contained in $S_X^G$ by
+composition with $i$. Its image is $\pi S_A$. This proves
+$I_G S_X\simeq S_X/S_E\simeq\pi S_A$.
+
+Pull the Cassels--Tate pairing back along Kummer and $j^{-1}$.
+It is perfect modulo the divisible part, and the adjoint of
+$1-S$ is $1-S^{-1}$, a unit multiple of $\pi$. On the finite
+quotient the annihilator of the $\pi$-kernel is the $\pi$-image
+by adjunction and equality of orders. The divisible part is
+$\pi$-divisible since $\ell$ is a unit times $\pi^{\ell-1}$,
+so every element of the quotient killed by $\pi$ lifts to one
+killed by $\pi$. The radical on $S_A[\pi]$ is therefore
+$S_A[\pi]\cap\pi S_A$. Its pairing is exactly the trace contact
+by the cocycle above.
+
+A nonzero $\pi$-primary module has nonzero $\pi$-kernel.
+Nonsingularity is thus equivalent to $I_G S_X=0$, or $S_X=S_E$.
+Splitting off $S_E$ again shows this is equivalent to the asserted
+dimension.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thmE}]
+By the Kummer sequence the dimension in Lemma~\ref{selmer} is
+$\operatorname{rank}E(K)+\dim_k\Sha(E/K)[\ell]$.
+Lemmas~\ref{valuation} and \ref{selmer} therefore give valuation
+at least $r$, strictly greater at singular contacts. In
+\eqref{mixed} the additional Euler factors are units reducing to
+$a_q-2$. On the tame space the analogous assertions follow from
+\eqref{eqinput} and the tame projection. The trivial evaluation
+is zero since $r>0$. By Theorem~\ref{thmB}, $\mathbf T_h$ lies
+in the $r$th augmentation power and $F_h$ has degree at most $r$.
+By Lemma~\ref{contact} it vanishes wherever $C(v)+zD$ is singular.
+Enlarge $h$ so $C$ is onto. On $z=0$ the coefficient is $\bar e u$,
+so Theorem~\ref{thmD}(2) gives \eqref{transfer}. Each added prime
+contributes on old characters a factor reducing to $a_q-2$ which
+cancels in $b_h$. This holds also on the tame space by projection.
+Descent gives the formula for the original $h$, in particular
+$h=1$ and $z=1$. This proves \eqref{calibration}.
+\end{proof}
+
+\section{Two conditional arithmetic comparisons}
+\subsection{The infinite cyclotomic variable}
+Let $\Gamma=1+\ell\Z_\ell$ with generator $\gamma=1+\ell$.
+For $j\ge2$ project
+$\alpha^{-j}\Theta_{\ell^j}-\alpha^{-j-1}
+\nu_{\ell^{j-1}}^{\ell^j}\Theta_{\ell^{j-1}}$
+away from the Teichm\"uller factor. These elements are compatible
+by \eqref{hecke}, since $\alpha^{-1}a_\ell-\ell\alpha^{-2}=1$.
+They give a series $A(X)=\sum_i A_iX^i$ over $\Z_\ell$ in
+$X=1-\gamma$ with first layer $\mathbf T_1$. In the ordinary
+setting of \cite{MTT} fix the analytic convention
+\[
+ L_\ell(E,s)=A(1-(1+\ell)^{1-s}),\qquad
+ R_\ell=\det(H_\ell(P_i,P_j)).
+\]
+An inverse label thus contributes $\langle a\rangle^{s-1}$ with
+$\langle a\rangle$ the principal unit part. The substitution has
+positive derivative $\log_\ell(1+\ell)$ at one.
+
+\begin{ecor}[Conditional leading-term equivalence]\label{bsdcor}
+Assume Theorem~\ref{thmE}'s hypotheses and $\det D\ne0$. Assume also
+\[
+ \text{\rm(V)}\qquad \ord_{s=1} L_\ell(E,s)\ge r,
+ \quad\text{equivalently}\quad A(X)\in X^r\Z_\ell[[X]] .
+\]
+Then the order is exactly $r$ and
+\[
+ u(E,\ell)=\bar\A_E\quad\Longleftrightarrow\quad
+ \frac{L_\ell^{(r)}(E,1)}{r!}
+   \equiv(1-\alpha^{-1})^2\A_E R_\ell\pmod{\ell^{r+1}} .
+\]
+\end{ecor}
+\begin{proof}
+By (V), $F_{\cyc}(1)=A(\pi)/\pi^r\bmod\pi=\bar A_r$.
+Equation~\eqref{calibration} makes $A_r$ a unit. The coefficient
+at $s=1$ is $A_r\log_\ell(1+\ell)^r$. By \eqref{height},
+$R_\ell/\log_\ell(1+\ell)^r$ reduces to $\det D$, so
+$v_\ell(R_\ell)=r$. Divide the congruence in characteristic zero
+by $e_\alpha R_\ell$ and use \eqref{calibration}.
+\end{proof}
+For $r\ge\ell$ the series $((1-X)^\ell-1)X^{r-\ell}$ maps to
+zero in the first layer, has coefficient $-1$ at $X^r$, and has
+order $r-\ell+1<r$. The finite-layer calculation alone cannot supply
+(V) in general.
+
+\subsection{A signed comparison in rank one}
+Let $r=1$, $P=P_1$, and $D(P,P)\ne0$. The tame projection at
+$h=1$ gives $A(0)=e_\alpha L(E,1)/\Omega=0$. Thus (V) in this
+case requires no additional input and
+\begin{equation}\label{rankone}
+ u(E,\ell)=\frac{L_\ell'(E,1)}{e_\alpha H_\ell(P,P)}\bmod\ell .
+\end{equation}
+Here reversing the analytic variable reverses the derivative,
+and halving the diagonal height changes the quotient by two.
+
+Take a negative fundamental discriminant $d$ prime to $N\ell$
+such that all primes dividing $N\ell$ split in $K_d=\Q(\sqrt d)$
+and $B_d=L(E^d,1)/\Omega(E^d)\ne0$ for the quadratic twist.
+For a parametrization $\varphi$ sending infinity to zero, trace
+the image of a Heegner point from the Hilbert class field to $K_d$
+and project by $(1+\text{conjugation})/2$ onto the rational part.
+Write the resulting point as $Y_d=I P$ modulo torsion with
+$I\in\Q^\times$. Write $e_d$ for the twist's ordinary factor,
+equal to $e_\alpha$ by splitting. Use the same interpolation
+convention on the twist.
+
+We specify the input motivated by Gross--Zagier \cite{GZ} and
+the ordinary comparisons discussed in \cite{PR,Colmez}. We assume
+the following pair of equalities with a \emph{common} nonzero
+algebraic constant $C_{\varphi,d}$ in the indicated embeddings.
+\begin{equation}\label{gz}
+\begin{aligned}
+ \text{\rm(GZ)}\qquad
+ \frac{L'(E,1)L(E^d,1)}{\Omega\Omega(E^d)}
+ &= C_{\varphi,d} H_\infty(Y_d,Y_d),\\
+ L_\ell'(E,1)L_\ell(E^d,1)
+ &= e_\alpha e_d C_{\varphi,d} H_\ell(Y_d,Y_d).
+\end{aligned}
+\end{equation}
+No unspecified sign or unit is allowed. To see the period dependence,
+let $\Omega^\pm$ be the positive real and imaginary lattice lengths
+and let $V_E$ be the covolume. The two lattices in
+Proposition~\ref{period} give $V_E=c_\infty\Omega^+\Omega^-/2$.
+If $\iota^*\omega=\rho\sqrt d\,\omega_{E^d}$ for the twist
+isomorphism, the real direction goes to the imaginary one.
+The discriminant sign is unchanged, so
+\[
+ \Omega(E^d)=\frac{c_\infty\Omega^-}{|\rho|\sqrt{|d|}},\qquad
+ \Omega\Omega(E^d)=\frac{2c_\infty V_E}{|\rho|\sqrt{|d|}} .
+\]
+This converts the area factor. Matching the trace normalization,
+the full height and the sign in an external theorem remains part
+of (GZ).
+
+\begin{ecor}[Rank-one determination]\label{gzcor}
+Under the rank-one hypotheses above and (GZ) for such a field,
+$u(E,\ell)=\bar\A_E$. No unit assumption on $I$ or $B_d$ is needed.
+\end{ecor}
+\begin{proof}
+By (BSD) the first identity gives
+$\A_E B_d=C_{\varphi,d}I^2$ after canceling the positive real
+height. This is an algebraic equality. The trivial-character
+projection gives $L_\ell(E^d,1)=e_d B_d$ by the same Hecke
+calculation over $\Q_\ell$. In the second identity substitute
+$H_\ell(Y_d,Y_d)=I^2H_\ell(P,P)$ and the algebraic equality.
+Cancel $e_d B_d\ne0$ before reduction. This gives exactly
+$L_\ell'(E,1)=e_\alpha\A_E H_\ell(P,P)$. Apply \eqref{rankone}.
+\end{proof}
+
+\section{Certified examples}\label{examples}
+We give models by $(a_1,a_2,a_3,a_4,a_6)$ and write $c=\prod c_p$.
+In the last column a dash means rank zero. The letter $K$ in the
+tables denotes a curve.
+\begin{center}\small
+\begin{tabular}{@{}lr l rrrrl@{}}
+\toprule
+Curve & $N$ & Model & $\Delta_{\min}$ & $c$ & $t$ & $\#\Sha$ & Free basis\\
+\midrule
+$37a1$ &37 &$(0,0,1,-1,0)$&37&1&1&1&$(0,0)$\\
+$B$ &37 &$(0,1,1,-23,-50)$&50653&3&3&1&--\\
+$65a1$ &65 &$(1,0,0,-1,0)$&65&1&2&1&$(1,0)$\\
+$G$ &77 &$(0,0,1,2,0)$&$-539$&2&1&1&$(2,3)$\\
+$389a1$ &389 &$(0,1,1,-2,0)$&389&1&1&1&$(0,0),(1,0)$\\
+$F_1$ &6224 &$(0,-4,0,-32,-16)$&1593344&1&1&1&$(13,33)$\\
+$J$ &571 &$(0,-1,1,-929,-10595)$&$-571$&1&1&4&--\\
+$K$ &4385 &$(0,0,1,-7,0)$&21925&2&1&1&$(3,2),(-2,2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Tame and cyclotomic certificates]\label{thmF}
+Assume (BSD) for the global columns above. Under the inputs of
+Section~\ref{inputs} the tame tests below give $u=\bar\A_E$ at
+every nonsingular entry. For $J$ at $\ell=5,7$ the level-one value
+gives $u=4$. The first cyclotomic layer independently gives $1,1,2$
+on $37a1,389a1,K$ at $\ell=5,5,7$, respectively. The tame test
+on $F_1$ at $191$ and the cyclotomic test on $G$ at $5$ give
+zero leading coefficients and no quotient.
+\end{theorem}
+
+For the tame table choose the least positive primitive root $g$,
+write $j_a$ for the representative of $\log_q(a)$ in $[0,\ell-1]$,
+and put $M_r=\sum_a[a/q]^+ w_r(j_a)$ with
+$(w_0,w_1,w_2)=(1,j,j(j+1)/2)$. Write $m_r=M_r\bmod\ell$ and
+$b=b_q\bmod\ell$. The column $\delta$ is the determinant on the
+free basis, with empty determinant one.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Curve & $\ell$ & $q$ & $g$ & $n_q$ & $a_q$ & $b$ & $M_r$ & $m_r$ & $\delta$ & $u$\\
+\midrule
+% BEGIN_TABLE tame
+$G$ & 5 & 31 & 3 & 31 & $1$ & 4 & $-4$ & 1 & 2 & 2 \\
+$G$ & 5 & 41 & 6 & 44 & $-2$ & 1 & $-2$ & 3 & 4 & 2 \\
+$B$ & 5 & 11 & 2 & 9 & $3$ & 1 & $1/3$ & 2 & 1 & 2 \\
+$37a1$ & 5 & 11 & 2 & 17 & $-5$ & 3 & $-1$ & 4 & 3 & 1 \\
+$37a1$ & 5 & 31 & 3 & 36 & $-4$ & 4 & $-1$ & 4 & 1 & 1 \\
+$37a1$ & 7 & 29 & 2 & 24 & $6$ & 4 & $-1$ & 6 & 5 & 1 \\
+$37a1$ & 7 & 113 & 3 & 132 & $-18$ & 1 & $4$ & 4 & 4 & 1 \\
+$F_1$ & 5 & 11 & 2 & 8 & $4$ & 2 & $-12$ & 3 & 4 & 1 \\
+$F_1$ & 5 & 191 & 19 & 188 & $4$ & 2 & $0$ & 0 & 0 & -- \\
+$389a1$ & 5 & 31 & 3 & 28 & $4$ & 2 & $2$ & 2 & 1 & 1 \\
+$K$ & 7 & 29 & 2 & 36 & $-6$ & 6 & $1$ & 1 & 3 & 2 \\
+$65a1$ & 7 & 43 & 3 & 34 & $10$ & 1 & $-4$ & 3 & 5 & 2 \\
+% END_TABLE tame
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+The certificates are implemented in
+\texttt{scripts/verify\_certificates.py} in the accompanying repository.
+Appendix~\ref{certs} proves the bounds for the global columns and
+describes the symbol and local calculations independently of floating
+point approximations. In positive rank the constant moment is
+exactly zero. In rank two the linear moment is zero modulo $\ell$.
+Expanding $(1-\pi)^{-j_a}$ and using $\ell-1>2$ in these rows gives
+$\theta_\psi/\pi^r\equiv m_r\bmod\pi$. Thus the quotient is
+$m_r/(b\delta)$ when $\delta\ne0$. For $B,J$ the level-one
+coefficients are $1/3,4$, respectively, so Proposition~\ref{rzero}
+applies. We detail the basis corrections.
+
+For $G$ at $31$, enumeration gives $31$ points including infinity,
+so $a_{31}=1$ and $5^{-1}\equiv25\bmod31$.
+For $Q=(2,3)$ the fifth part is $(3,1)$ with $\Psi_5=22$.
+The two partial derivatives of the Weierstrass equation at $Q$
+are $-14,7$, both zero modulo $7$. The smooth formula would
+incorrectly give $1$. Instead the tangent $y=2x-1$ gives
+$P=2Q=(0,0)$, smooth in every fiber. Its fifth part is $(22,21)$
+with $\Psi_5=13$. Hence $4C_{31}(Q,Q)=3$ and $C_{31}(Q,Q)=2$.
+The same doubling at $41$ gives $4C_{41}(Q,Q)=1$. At $31$ the
+twice-symbol vector on $1,3,4,5,6,7,9$ is $(-1,2,2,1,1,0,-1)$.
+
+For $389a1$ the diagonal values at the two basis points and their
+sum $(-2,-1)$ are $0,0,1$ modulo five. Polarization gives
+$\mat{0}{3}{0}$ with determinant one. For $K$ set
+$A=(3,2)$, $B'=(-2,2)$ and compute instead on
+$P=A-B'=(0,0)$, $Q=-A-B'=(-1,2)$, $P+Q=(5,9)$.
+The diagonal values at $29$ are $6,5,0$ modulo seven. Thus
+\[
+ C_{P,Q}=\mat{6}{5}{5},\quad \det C_{P,Q}=5,\qquad
+ C_{A,B'}=\mat{2}{5}{0},\quad \det C_{A,B'}=5/2^2=3\quad\text{in }k .
+\]
+Indeed the column change has determinant $-2$. The uncorrected
+quotient is $4$ and the corrected quotient is $1/(6\cdot3)=2$.
+The repeated-direction moment in \eqref{mom} is $2$.
+For the independent cyclotomic test $\#K(\F_7)=9$, $a_7=-1$,
+so this is ordinary and non-anomalous. Using the reversed basis
+$(B',A)$ at level $49$ gives $\det D=6$, $F_{\cyc}(1)=6$,
+$\bar e=4$, hence $6/(4\cdot6)=2$. The other cyclotomic results
+follow by the same division in the last table of
+Appendix~\ref{certs}, using \eqref{transfer} when the determinant
+is zero.
+\end{proof}
+
+\appendix
+\section{Concordance with EQ}\label{anchors}
+The line numbers are one-based in \texttt{build/main.tex} of the
+December 25, 2026 source of \cite{EQ}, ending on line 18051.
+We take the specified statements as black-box inputs without
+certifying their proofs. The density setup for principally polarized
+abelian varieties is specialized here to dimension one. The exact
+BSD formula is attributed there to \cite[Theorem 1.1]{BSD}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Subject & Lines in EQ\\
+\midrule
+BSD, full period, summed Poincar\'e height & 411--449, 1269--1285\\
+Artin components and Dirichlet convention & 2608--2640, 4282--4286\\
+Twist and Gauss sum conventions & 4824--4828, 4871--4877\\
+Cyclic shift and trace classes & 5179--5186, 5513--5533, 8303--8304\\
+Tame setup, contact ratio and polynomial & 5499--5511, 5535--5569, 5685--5691\\
+Cyclic algebra and reciprocity sign & 5608--5628, 5665--5672\\
+Geometric components and twisted values & 6065--6077, 6079--6094\\
+Augmentation and Fitting comparisons & 6253--6265, 8322--8328\\
+Contact symmetry and bounded lifts & 6100--6123, 6130--6162\\
+Minimum and distribution & 6165--6196, 6747--6786\\
+Valuation, control and radical & 6411--6471, 6511--6576\\
+Reduction and local frame calculation & 6593--6656, especially 6605--6636\\
+Frobenius entries & 6703--6715\\
+Prior work and multiple conductors & 7746--7772\\
+Admissibility and $b_h$ & 7773--7789\\
+Integrality and calibration & 7794--7813, 7815--7824\\
+Rank zero and composite conductors & 7830--7852\\
+Inverse labels and distribution & 7854--7873\\
+Weights, enlargement and rigidity & 7883--7894, 7896--7929\\
+Graded formula and open scale & 7933--7958, 7961--7963\\
+Examples of ranks one and two & 8069--8073, 8098--8164\\
+Integral comparison boundary & 127--128, 359--369, 2794--2813\\
+Kato modules and lengths & 8698--8786, especially 8754--8779\\
+Branch determinant and proof & 8859--8895, 9436--9493\\
+Common sign in dual exponential & 9328--9341, 9386--9395\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility the SHA-256 digest of the local source bytes is
+\begin{center}\small\ttfamily
+889a1afc9872aa783b6d3a0b364709e44f27f34dfe6f414ed85879bacedcd347
+\end{center}
+Line references concern that text. In particular the mixed
+conductor calculation in Section~\ref{wild} is proved here, outside
+the squarefree tame statement of EQ.
+
+\section{Reproducible certificates}\label{certs}
+\subsection{Reduction, torsion and residual image}
+The complete verification runs with \texttt{python -B scripts/verify\_certificates.py} from the
+repository root. All interval comparisons use integers at scale
+$10^{48}$ with rounding outwards. Printed decimal approximations
+are informational only.
+
+The usual invariants $b_2,b_4,b_6,b_8$ give the discriminants in
+Section~\ref{examples}. At each bad prime with $c_4$ a unit the
+type is multiplicative of order $v_p(\Delta_{\min})$. The rational
+component order is that valuation in the split case and its gcd
+with two otherwise. The only additive case is $F_1$ at two.
+After $y\mapsto y+4$ the new $a_3=8$, $a_6=-32$ with $a_2=-4$,
+$a_4=-32$. This is the $\mathrm{II}^*$ branch of Tate's algorithm
+\cite{Silverman}, with nine components and trivial component group.
+The program also excludes scaling by two by testing
+$x=4X+r_0$, $y=8Y+4s_0X+t_0$ modulo the required powers, with
+$r_0,s_0,t_0$ taken modulo $4,2,8$. Ogg's exponent is $12+1-9=4$.
+Torsion injects at odd good primes by the torsion-free formal
+kernel. Taking gcds of counts at good primes from $3$ to $23$
+leaves only the flex $(8,18)$ of order three on $B$ and the
+point $(0,0)$ of order two on $65a1$ as required generators.
+
+For each tested calibration prime the program finds a multiplicative
+$p\ne\ell$ with $\ell\nmid v_p(\Delta_{\min})$ and a good prime
+$j\ne\ell$ with $a_j^2-4j$ nonsquare modulo $\ell$. The former
+gives a transvection by the Tate curve description over an
+unramified extension, since adjoining an $\ell$th root of its
+parameter ramifies. The latter rules out an invariant line.
+Conjugating the transvection gives another with different fixed
+line. In the basis of the two lines their powers give both elementary
+unipotent subgroups, generating $\mathrm{SL}_2(k)$. The cyclotomic
+determinant gives all of $\mathrm{GL}_2(k)$.
+
+\subsection{A finite proof of the global columns}
+First take the displayed points as candidates. For the duplication
+calculation only, replace $F_1$ by $389a1$ over $\Q(i)$ using
+$x'=-x/4$, $y'+1/2=iy/8$. The heights agree by the bounded change
+in logarithmic height. The new rational abscissa still has square
+denominator. Indeed an even numerator congruent to two modulo four
+with odd denominator would give a square congruent to eight modulo
+sixteen in the equation of $F_1$.
+
+On the working model write $\Delta_0$ for its discriminant. Use
+homogeneous duplication forms
+\[
+ \begin{aligned}
+ U&=X^4-b_4X^2Z^2-2b_6XZ^3-b_8Z^4,\\
+ V&=4X^3Z+b_2X^2Z^2+2b_4XZ^3+b_6Z^4 .
+ \end{aligned}
+\]
+Their resultant is $\Delta_0^2$ by expansion of the Sylvester
+determinant. Thus on primitive pairs the gcd divides $\Delta_0^2$
+by the resultant identities in both charts. Let $B_0$ be the larger
+sum of absolute coefficients. On the real boundary
+$\max(|X|,|Z|)=1$ the maximum absolute output is between $1/4$ and
+$B_0$. The lower bound is certified on $(i/1024,1)$ and
+$(1,i/1024)$, $|i|\le1024$, with margin $4B_0/1024$, using
+the derivative bound $4B_0$ and homogeneity. Hence telescoping gives
+\[
+ |H_\infty(P,P)-4^{-j}h_x(2^jP)|\le4^{-j}E_0,\qquad
+ E_0=\tfrac13\log\max(B_0,4\Delta_0^2).
+\]
+Seven doublings on the points and their sum give the positive
+Gram determinants enclosed below. Logarithms of integers use
+binary scaling and $2\operatorname{arctanh}z$ for $0\le z\le1/3$,
+with $52$ terms and remainder at most $10^{-48}$ by a geometric
+bound. Thus the proposed points are independent.
+
+For Gram matrix $(h_{ij})$ put $\rho=\sum_{i,j}|h_{ij}|/4$.
+Every point in their real span reduces modulo their lattice to one
+of height at most $\rho$ by rounding coordinates. Take the first
+power of two $B_*$ for which the lower bound on $\log B_*$ exceeds
+the upper bound on $E_0+\rho$. For every reduced $X/v^2$ with
+$|X|,v^2\le B_*$, test whether
+\[
+ 4X'^3+b_2 X'^2v^2+2b_4 X'v^4+b_6 v^6
+\]
+is a nonnegative square, here using the original curve coefficients
+and $X'=X$ except $X'=-4X$ for $F_1$. This is the quadratic
+discriminant test for the ordinate. Apart from known torsion, five
+doublings give a lower bound strictly above $\rho$ in every case.
+Thus the candidate lattice is saturated in its span.
+
+Let $r$ temporarily denote the number of candidates, $r=1,2$.
+By the order assertion in (BSD) all lower derivatives vanish.
+The root number is $(-1)^r$, computed as
+$-\prod_{p\mid N}(-a_p)$ in the semistable cases and by twisting
+$389a1$ by $\chi_{-4}$ with sign multiplier $\chi_{-4}(-389)$
+for $F_1$. Set $c_0=2\pi_{\R}/\sqrt N$. Splitting the Mellin integral
+at one, differentiating and integrating by parts gives
+\begin{equation}\label{mellin}
+ L^*:=\frac{L^{(r)}(E,1)}{r!}
+ =\frac{2}{(r-1)!}\int_1^\infty
+ \left(\sum_{j\ge1}\frac{a_j}{j}e^{-c_0jt}\right)
+ (\log t)^{r-1}\frac{dt}{t}.
+\end{equation}
+Indeed the completed integral uses $c_0^{-s}\Gamma(s)L(E,s)$
+and the two powers $t^{s-1},(-1)^rt^{1-s}$. Their $r$th
+derivatives at one agree. The factor $c_0$ on removing completion
+cancels the denominator from integration by parts.
+
+Use cells $t_i=(257/256)^i$ until $y=c_0 t_i\ge40$. Enclose the
+exponential by its endpoint bounds on each cell and evaluate the
+polynomial by interval Horner arithmetic through $\lceil40/y\rceil$.
+The bound $|a_j|\le2j$ follows from Hasse and the Hecke recurrence.
+Since $1-e^{-y}>1/16$, the omitted sum is bounded by
+$32e^{-40}<10^{-15}$. The final integral including the factor two
+is bounded by $8e^{-40}<10^{-15}$ using $\log t\le c_0t$ on that
+tail and $1-e^{-40}>1/2$. The cell length in logarithmic measure
+uses $2\operatorname{arctanh}(1/513)$. Exponentials are evaluated
+after division of the argument by sixteen followed by four squarings.
+
+The following intervals have been multiplied by $10^4$. Here
+$R$ is the proposed regulator and $Z_*=L^*t_{\tor}^2/(\Omega R c)$,
+where $t_{\tor}$ denotes the torsion order.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Curve & $B_*$ & $10^4R$ & $10^4L^*$ & $10^4Z_*$\\
+\midrule
+% BEGIN_TABLE global
+$G$ & 128 & $[977,984]$ & $[6252,6295]$ & $[9937,10064]$ \\
+$37a1$ & 32 & $[509,513]$ & $[3045,3075]$ & $[9920,10084]$ \\
+$F_1$ & 256 & $[27066,27072]$ & $[53307,53439]$ & $[9986,10014]$ \\
+$389a1$ & 128 & $[1521,1528]$ & $[7544,7642]$ & $[9920,10084]$ \\
+$K$ & 2048 & $[2711,2722]$ & $[17483,17712]$ & $[9917,10085]$ \\
+$65a1$ & 32 & $[3753,3758]$ & $[5034,5073]$ & $[9957,10044]$ \\
+% END_TABLE global
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $L^*>0$, so the order assertion gives rank exactly
+$r$. Saturation gives the full basis. Now $1/2<Z_*<3/2$ and
+(BSD) identifies it with the integer $\#\Sha$, necessarily one.
+For $B,J$ the exact nonzero level-one symbols below give rank zero
+and $\#\Sha=1,4$ by (BSD). These deductions explain the distinction
+between the proposed inputs and the finite checks on them.
+
+\subsection{Periods and rational reconstruction}
+For clarity we record the period algorithm. Let $e$ be the largest
+real root of $4x^3+b_2x^2+2b_4x+b_6$ and
+$h_0=\sqrt{3e^2+b_2e/2+b_4/2}$. The elliptic integral gives
+\[
+ \Omega=\frac{c_\infty\pi_{\R}}{\operatorname{AGM}
+ \left(\sqrt{h_0},\tfrac12\sqrt{2h_0+3e+b_2/4}\right)}
+\]
+where $\pi_{\R}$ is the real circle constant. Indeed translate
+$x=e+u^2$ in the connected period. The integral becomes twice
+the integral of $du/\sqrt{u^4+(3e+b_2/4)u^2+h_0^2}$ on the
+positive half-line. Substitution $v=u-h_0/u$ gives the even
+integral with denominator
+$\sqrt{(v^2+4h_0)(v^2+2h_0+3e+b_2/4)}$, to which Gauss's
+arithmetic-geometric mean formula applies. We bisect the largest
+root for $180$ steps, bound the mean by the two iterates after
+$12$ steps and use Machin's arctangent identity for $\pi_{\R}$.
+
+For a unit $a\bmod m$ set $b\equiv-(Na)^{-1}\bmod m$ and
+$x=\exp(-2\pi_{\R}/(m\sqrt N))$. With root number $\epsilon_E$,
+\[
+ \Omega[a/m]^+=\sum_{j\ge1}\frac{a_j x^j}{j}
+ \left(\cos(2\pi_{\R}ja/m)+\epsilon_E\cos(2\pi_{\R}jb/m)\right).
+\]
+To obtain this, split the path at height $1/(m\sqrt N)$.
+The determinant-$N$ matrix with rows
+$(Na,-(Nab+1)/m)$ and $(Nm,-Nb)$ is in the Fricke coset,
+takes $b/m+iy$ to $a/m+i/(Nm^2y)$, and reverses the two
+half-paths. Its eigenvalue is $-\epsilon_E$. Integrate the
+Fourier series on the upper paths. The formula at $m=1$ uses
+zero residues. The error through $J_0$ is at most
+$4x^{J_0+1}/(1-x)$ before dividing by $\Omega$.
+Use $J_0=7m(\lfloor\sqrt N\rfloor+1)$, replacing seven by five
+for $K$. Taylor sums for cosine and the negative exponential
+use terms indexed zero through $89$ and the next-term enclosure
+on $[0,4]$.
+
+For squarefree levels the optimal Manin constant has absolute
+value one \cite{Ces}. A least-degree isogeny to our curve has
+cyclic kernel, since a noncyclic kernel contains full torsion
+of some prime order. Its degree is at most $163$ by the rational
+cyclic isogeny classification \cite{Kenku}. Its integral differential
+multiplier divides the degree by duality. The cusp maps to rational
+torsion of order dividing $t$ on our curve. Proposition~\ref{period}
+thus bounds the reduced symbol denominator by $2\cdot163\,t$.
+For $F_1$ the difference of the two $389a1$ integrals translated
+by $\pm1/4$ is $2i$ times the twisted integral, directly by Fourier
+expansion. The translated cusps are equivalent at level $389$
+for the odd denominators used. Their difference gives a period
+after multiplication by the differential factor above. The twist
+isomorphism satisfies $\omega_{389}=2i\omega_{F_1}$, so the same
+period argument applies. This uses no descent of a translated map
+and makes no assertion that the optimal Manin constant of $F_1$
+equals one. For integrality at five, $25\nmid6224$ suffices.
+
+Use the uniform denominator bound $B=4\cdot163\cdot16$.
+Two distinct rationals of denominator at most $B$ differ by at
+least $B^{-2}$. Each reconstruction is checked for containment
+in an interval of width strictly below this threshold. For $K$
+this determines the symbols directly. Otherwise the program
+also solves the dual Manin relations \cite{Cremona} over $\Q$ on
+$\mathbb P^1(\Z/N)$, imposing reflection sign and good Hecke
+eigenvalues until nullity one. For $F_1$ it uses the minus space
+at $389$ and the translated path difference above. The relevant
+integral satisfies these relations by modularity. The nonzero
+normalization path therefore fixes the entire line. Continued
+fractions express any cusp as a chain of unimodular edges, with
+reflection accounting for negative determinants. The following
+data use the free coordinate one in the program's elimination order.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Curve & Sign & Dimension before Hecke & Hecke primes & Path level & Scale\\
+\midrule
+$37a1$ & $+$ &3&2&5&$1/2$\\
+$B$ & $+$ &3&2&5&$-1/3$\\
+$65a1$ & $+$ &8&2&7&$-1/4$\\
+$G$ & $+$ &10&$2,3$&5&$-1/2$\\
+$389a1$ & $+$ &33&2&5&1\\
+$F_1$ & $-$ &32&2&7&$-1$\\
+$J$ & $+$ &48&2&5&$-4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Except at $191$, the resulting vectors are also checked against
+Fourier intervals at the target level. At $191$ use the normalized
+translated paths directly. The level-one reconstructions are $1/3$
+for $B$ and $4$ for $J$.
+
+\subsection{Explicit modular symbols}
+Here are the first halves in increasing order of positive unit
+representatives. The other half is the reverse by evenness.
+Entries are $2[a/m]^+$, except on $B$ where they are $6[a/m]^+$.
+The column $i$ is the starting position in the ordered list of
+units, including for prime-square moduli.
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Curve & $m$ & $i$ & Scaled symbols\\
+\midrule
+% BEGIN_TABLE symbols
+$G$ & 31 & 1 & $-1,1,2,2,1,1,0,0,-1,-1,-2,-1,0,1$ \\
+ &  & 15 & $-2$ \\
+$G$ & 41 & 1 & $-1,-2,2,2,2,2,0,1,-1,1,-2,-1,1,1$ \\
+ &  & 15 & $-2,-1,-1,-2,0,1$ \\
+$B$ & 11 & 1 & $2,2,2,2,-7$ \\
+$37a1$ & 11 & 1 & $0,1,0,-1,0$ \\
+$37a1$ & 31 & 1 & $0,0,1,1,0,0,1,0,-1,0,0,-1,0,-1$ \\
+ &  & 15 & $0$ \\
+$37a1$ & 29 & 1 & $1,-1,-1,1,0,1,0,0,1,-1,-1,0,0,0$ \\
+$37a1$ & 113 & 1 & $0,0,0,1,-1,0,-2,-2,0,1,1,-1,1,1$ \\
+ &  & 15 & $1,2,1,0,0,0,2,0,1,2,2,0,1,0$ \\
+ &  & 29 & $0,-1,0,-1,-1,-1,2,1,0,0,-1,1,-1,-1$ \\
+ &  & 43 & $-2,-1,0,-2,0,-1,0,-2,-1,0,1,0,0,0$ \\
+$F_1$ & 11 & 1 & $4,-2,2,0,-4$ \\
+$F_1$ & 191 & 1 & $1,2,0,-3,3,-2,1,3,-1,1,-2,-2,1,1$ \\
+ &  & 15 & $0,1,2,1,5,2,-2,-1,2,3,2,2,2,-1$ \\
+ &  & 29 & $-1,3,0,-2,-3,-1,2,0,-2,-1,3,0,-3,-1$ \\
+ &  & 43 & $-1,-3,1,1,-2,0,0,0,2,3,-2,0,3,2$ \\
+ &  & 57 & $3,4,-2,0,-1,2,-3,1,-2,-2,2,-3,1,0$ \\
+ &  & 71 & $-3,0,0,1,0,-2,-1,1,1,-1,-2,2,2,-3$ \\
+ &  & 85 & $0,-1,-1,0,-1,0,0,-5,0,-2,-4$ \\
+$389a1$ & 31 & 1 & $-1,1,-1,0,0,2,2,-1,1,1,-1,-2,-1,-1$ \\
+ &  & 15 & $1$ \\
+$K$ & 29 & 1 & $3,-3,-1,3,3,3,2,-1,2,-3,-2,-3,0,-3$ \\
+$65a1$ & 43 & 1 & $0,0,0,0,0,1,0,1,0,1,-1,0,0,-1$ \\
+ &  & 15 & $0,0,-1,0,0,0,0$ \\
+$37a1$ & 25 & 1 & $0,0,1,0,0,1,0,-1,-1,0$ \\
+$G$ & 25 & 1 & $0,0,1,-1,0,0,0,0,0,0$ \\
+$389a1$ & 25 & 1 & $-1,1,2,0,-2,1,1,-1,-2,1$ \\
+$K$ & 49 & 1 & $1,1,-2,-1,-3,1,1,1,6,1,1,-3,1,1$ \\
+ &  & 15 & $-2,1,-3,-3,1,1,-1$ \\
+% END_TABLE symbols
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Local calculations}
+For each integral affine test point $P$ the two partial derivatives
+have gcd one. Compute $U=[\ell^{-1}\bmod n_q]\bar P$ and
+$C=C_q(P,P)=-2\log_q\Psi_\ell(U)$ by the contact ratio of (CT).
+For an independent computation use the ratio of leading coefficients
+at $\bar P$ and $O$ in parameters with differential $\omega$ of
+functions with divisors
+\[
+ \ell[U]-[\bar P]-(\ell-1)[O],\qquad n_q[\bar P]-n_q[O].
+\]
+Call the outputs $f,W^{(1)}$. These are the line-function calculations
+of the lift ratio and of multiplication by $n_q$, respectively,
+with the basic polarization and up to sign. Indeed for points
+$R,S$ the chord divided by the vertical at $R+S$ has divisor
+$[R]+[S]-[R+S]-[O]$. Multiplying these functions realizes
+successive additions on the rigidified divisor classes. Leading
+coefficients implement evaluation also where a zero or pole
+occurs. Taking the auxiliary power $M$ has no effect on the
+exponents. The program checks $C=-\log_q f=n_q^{-1}\log_q W^{(1)}$.
+
+Use $2Q$ on $G$ in the notation of Section~\ref{examples}.
+In rank two the rows are the two smooth test points and their
+sum in that order, using the index-two lattice on $K$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Curve & $q$ & $U$ & $\Psi_\ell(U)$ & $f$ & $W^{(1)}$ & $\log_q W^{(1)}$ & $C$\\
+\midrule
+% BEGIN_TABLE local
+$G$ & 31 & $(22,21)$ & 13 & 8 & 27 & 3 & 3 \\
+$G$ & 41 & $(33,14)$ & 12 & 20 & 25 & 4 & 1 \\
+$37a1$ & 11 & $(8,6)$ & 2 & 4 & 2 & 1 & 3 \\
+$37a1$ & 31 & $(27,1)$ & 23 & 29 & 18 & 1 & 1 \\
+$37a1$ & 29 & $(22,25)$ & 2 & 19 & 24 & 1 & 5 \\
+$37a1$ & 113 & $(45,1)$ & 84 & 4 & 4 & 3 & 4 \\
+$F_1$ & 11 & $(2,0)$ & 3 & 9 & 4 & 2 & 4 \\
+$F_1$ & 191 & $(66,131)$ & 36 & 11 & 84 & 0 & 0 \\
+$389a1$ & 31 & $(16,24)$ & 6 & 5 & 5 & 0 & 0 \\
+$389a1$ & 31 & $(1,0)$ & 1 & 26 & 26 & 0 & 0 \\
+$389a1$ & 31 & $(23,1)$ & 22 & 21 & 27 & 3 & 1 \\
+$K$ & 29 & $(26,10)$ & 18 & 27 & 6 & 6 & 6 \\
+$K$ & 29 & $(0,0)$ & 24 & 4 & 22 & 5 & 5 \\
+$K$ & 29 & $(27,2)$ & 12 & 28 & 1 & 0 & 0 \\
+$65a1$ & 43 & $(36,42)$ & 21 & 34 & 9 & 2 & 5 \\
+% END_TABLE local
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Cyclotomic grouping}
+Set $s_j=\sum_{\mathcal L_\ell(a)=j}[a/\ell^2]^+$ over units.
+The coefficient vector for evaluation is $v_j=s_{-j}$ because
+of inverse labels. To divide by $1-\zeta$, subtract the common
+mean $\sum v_j/\ell$ from each entry and take partial sums in
+order starting at zero. Subtracting a multiple of $\Phi_\ell$
+preserves evaluation, and the last partial sum is zero, so
+multiplication by $1-\zeta$ recovers the input. At each step the
+mean is integral at $\ell$ since divisibility by $\pi$ implies
+$\sum v_j\equiv0\bmod\ell$. After $r$ steps sum the entries and
+multiply by $\bar\alpha^{-2}$ in $k$. This gives $F=F_{\cyc}(1)$.
+For $D$ use \eqref{fermat} with the displayed $n$.
+\begin{center}\small
+\begin{tabular}{@{}lrrlcrrrr@{}}
+\toprule
+Curve & $\ell$ & $n$ & $(s_0,\ldots,s_{\ell-1})$ & $D$ & $\det D$ & $F$ & $\bar e$ & $u$\\
+\midrule
+% BEGIN_TABLE wild
+$37a1$ & 5 & 8 & $(1,0,-1,-1,1)$ & $1$ & 1 & 1 & 1 & 1 \\
+$G$ & 5 & 14 & $(0,0,0,0,0)$ & $0$ & 0 & 0 & 4 & -- \\
+$389a1$ & 5 & 9 & $(0,-1,-1,0,2)$ & $\mat{0}{3}{4}$ & 1 & 4 & 4 & 1 \\
+$K$ & 7 & 18 & $(-1,-4,1,1,-4,-1,8)$ & $\mat{2}{3}{4}$ & 6 & 6 & 4 & 2 \\
+% END_TABLE wild
+\bottomrule
+\end{tabular}
+\end{center}
+As a check beyond the ranks of these curves, the program divides
+the vectors of $(1-\zeta)^j$ for $0\le j\le4\ell$ at
+$\ell=3,5,7$. It tests the filtration, determinant restrictions
+and squarefree extraction separately. For example the two-generator
+graded dimensions for $\ell=3$ in degrees one through five are
+$2,3,4,4,4$. The exceptional quadratic of Theorem~\ref{thmD}
+raises the dimension of the vanishing space to two. Eight deliberate
+mutations test the signs, normalization factors, degree bound,
+gluing and symbol reconstruction.
+
+\begin{thebibliography}{99}
+\bibitem{BD94} M.~Bertolini and H.~Darmon,
+\emph{Derived heights and generalized Mazur--Tate regulators},
+Duke Math. J. \textbf{76} (1994), 75--111.
+\bibitem{BD96} M.~Bertolini and H.~Darmon,
+\emph{Heegner points on Mumford--Tate curves},
+Invent. Math. \textbf{126} (1996), 413--456.
+\bibitem{BH} D.~Bullach and M.~H.~L.~Honnor,
+\emph{On the refined `Birch--Swinnerton-Dyer type' conjectures of
+Mazur and Tate}, \href{https://arxiv.org/abs/2511.07203v1}{arXiv:2511.07203v1} (2025).
+\bibitem{BKS} D.~Burns, M.~Kurihara and T.~Sano,
+\href{https://doi.org/10.1093/imrn/rnaf012}{\emph{On derivatives of
+Kato's Euler system and the Mazur--Tate conjecture}},
+Int. Math. Res. Not. IMRN (2025), no.~4, rnaf012.
+\bibitem{Ces} K.~\v Cesnavi\v cius,
+\href{https://doi.org/10.1112/S0010437X18007273}{\emph{The Manin
+constant in the semistable case}}, Compos. Math. \textbf{154}
+(2018), 1889--1920.
+\bibitem{Colmez} P.~Colmez,
+\emph{La conjecture de Birch et Swinnerton-Dyer $p$-adique},
+S\'eminaire Bourbaki, Exp.~919, Ast\'erisque \textbf{294} (2004), 251--319.
+\bibitem{Cremona} J.~E.~Cremona,
+\href{https://johncremona.github.io/book/}{\emph{Algorithms for Modular
+Elliptic Curves}}, second ed., Cambridge University Press, 1997.
+\bibitem{GZ} B.~H.~Gross and D.~B.~Zagier,
+\href{https://doi.org/10.1007/BF01388809}{\emph{Heegner points and
+derivatives of $L$-series}}, Invent. Math. \textbf{84} (1986), 225--320.
+\bibitem{Kato} K.~Kato,
+\emph{$p$-adic Hodge theory and values of zeta functions of modular
+forms}, Ast\'erisque \textbf{295} (2004), 117--290.
+\bibitem{Kenku} M.~A.~Kenku,
+\emph{On the number of $\Q$-isomorphism classes of elliptic curves
+in each $\Q$-isogeny class}, J. Number Theory \textbf{15} (1982), 199--202.
+\bibitem{MTHeight} B.~Mazur and J.~Tate,
+\emph{Canonical height pairings via biextensions}, in Arithmetic and
+Geometry, Vol.~I, Progr. Math. \textbf{35}, Birkh\"auser, 1983, 195--237.
+\bibitem{MT} B.~Mazur and J.~Tate,
+\href{https://doi.org/10.1215/S0012-7094-87-05431-7}{\emph{Refined
+conjectures of the ``Birch and Swinnerton-Dyer type''}},
+Duke Math. J. \textbf{54} (1987), 711--750.
+\bibitem{MTT} B.~Mazur, J.~Tate and J.~Teitelbaum,
+\emph{On $p$-adic analogues of the conjectures of Birch and
+Swinnerton-Dyer}, Invent. Math. \textbf{84} (1986), 1--48.
+\bibitem{Milne} J.~S.~Milne,
+\emph{Arithmetic Duality Theorems}, second ed., BookSurge, 2006.
+\bibitem{EQ} OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/Artin-twists-and-the-equivariant-Birch-and-Swinnerton-Dyer-conjecture-December-25-2026}{\emph{Artin twists and the equivariant Birch and Swinnerton-Dyer
+conjecture}}, OpenAI Math Release preprint, December 25, 2026.
+\bibitem{BSD} OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields-December-25-2026}{\emph{The Birch and Swinnerton-Dyer conjecture for abelian varieties
+over number fields}}, OpenAI Math Release preprint, December 25, 2026.
+\bibitem{PR} B.~Perrin-Riou,
+\emph{Points de Heegner et d\'eriv\'ees de fonctions $L$ $p$-adiques},
+Invent. Math. \textbf{89} (1987), 455--510.
+\bibitem{PS} B.~Poonen and M.~Stoll,
+\href{https://annals.math.princeton.edu/1999/150-3/p10}{\emph{The
+Cassels--Tate pairing on polarized abelian varieties}},
+Ann. of Math. (2) \textbf{150} (1999), 1109--1149.
+\bibitem{SchI} P.~Schneider,
+\emph{$p$-adic height pairings. I}, Invent. Math. \textbf{69}
+(1982), 401--409.
+\bibitem{SchII} P.~Schneider,
+\emph{$p$-adic height pairings. II}, Invent. Math. \textbf{79}
+(1985), 329--374.
+\bibitem{Serre} J.-P.~Serre, \emph{Local Fields},
+Graduate Texts in Math. \textbf{67}, Springer, 1979.
+\bibitem{Silverman} J.~H.~Silverman,
+\emph{Advanced Topics in the Arithmetic of Elliptic Curves},
+Graduate Texts in Math. \textbf{151}, Springer, 1994.
+\bibitem{Tan} K.-S.~Tan,
+\href{https://doi.org/10.5802/aif.1457}{\emph{Refined theorems of
+the Birch and Swinnerton-Dyer type}}, Ann. Inst. Fourier (Grenoble)
+\textbf{45} (1995), 317--374.
+\end{thebibliography}
+\end{document}
