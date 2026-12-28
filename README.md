@@ -1,5 +1,7 @@
 # Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25701587.svg)](https://doi.org/10.5281/zenodo.25701587)
+
 Preprint v1.0.0, December 28, 2026. [GitHub repository](https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration)
 
 **Sole responsible human author** omoriray
@@ -46,7 +48,10 @@ commented contact fields. Complete these before submission.
 OpenAI Codex assisted with mathematical development, drafting and
 checking arguments, reference searches, programming and typesetting.
 Section 1.1 discloses this use. The checks do not verify the cited
-preprints or replace human mathematical review. The Zenodo DOI is pending.
-Enable the repository in Zenodo before creating the GitHub Release.
+preprints or replace human mathematical review.
+
+- Concept DOI [10.5281/zenodo.25701587](https://doi.org/10.5281/zenodo.25701587) (always resolves to the latest version)
+- v1.0.0 DOI [10.5281/zenodo.25701588](https://doi.org/10.5281/zenodo.25701588)
+
 See [LICENSE](LICENSE) for rights and [Zenodo metadata](.zenodo.json)
 for the deposit description.

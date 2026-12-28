@@ -12,6 +12,8 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const title = 'Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements';
 const author = 'omoriray';
 const release = '1.0.0';
+const conceptDoi = '10.5281/zenodo.25701587';
+const versionDoi = '10.5281/zenodo.25701588';
 const date = 'December 28, 2026';
 const repository = 'https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration';
 const editions = ['main', 'tlms-submission'];
@@ -82,7 +84,11 @@ function checkSources() {
   assert(meta.related_identifiers.some(x => x.identifier === repository));
   assert(cff.includes('\ndate-released: ' + meta.publication_date + '\n'));
   assert(cff.includes('\npreferred-citation:\n  type: unpublished\n'));
-  assert.doesNotMatch(cff, /^ *doi:/mi);
+  assert(cff.includes(`\ndoi: "${versionDoi}"\n`));
+  assert(cff.includes(`\n  doi: "${versionDoi}"\n`));
+  assert(cff.includes(`\nidentifiers:\n  - type: doi\n    value: "${conceptDoi}"\n`));
+  assert(readme.includes(`Concept DOI [${conceptDoi}](https://doi.org/${conceptDoi})`));
+  assert(readme.includes(`v${release} DOI [${versionDoi}](https://doi.org/${versionDoi})`));
   for (const data of [readme, cff, read('.zenodo.json')]) {
     assert(data.includes(notice) && data.includes(repository));
     assert.doesNotMatch(data, /local preprint|not yet publicly released/i);

@@ -4,6 +4,11 @@ title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normaliz
 authors:
   - family-names: "omoriray"
 version: "1.0.0"
+doi: "10.5281/zenodo.25701588"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25701587"
+    description: "Zenodo Concept DOI for all versions"
 date-released: 2026-12-28
 repository-code: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
 keywords:
@@ -18,6 +23,7 @@ keywords:
 abstract: "We compare tame contact determinants with a stabilized first cyclotomic layer in every positive rank under explicit arithmetic inputs. We give an integral gluing criterion, prove a finite-field transfer theorem and report reproducible calculations on eight elliptic curves. Infinite-layer vanishing and a signed Gross-Zagier comparison are separate hypotheses."
 preferred-citation:
   type: unpublished
+  doi: "10.5281/zenodo.25701588"
   title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
   authors:
     - family-names: "omoriray"
