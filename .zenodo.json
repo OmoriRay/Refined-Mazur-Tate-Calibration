@@ -10,18 +10,20 @@
       "scheme": "url"
     }
   ],
-  "version": "2.0.0",
+  "version": "3.0.0",
   "creators": [
     {
       "name": "omoriray"
     }
   ],
-  "description": "We give integral gluing criteria for cyclic prime-power group rings and sharp bounds for detecting vanishing to finite precision. Under explicit arithmetic inputs we compare tame calibration with raw supersingular residues and describe the norm defect, projected recovery and restricted determinant at anomalous primes. Exact calculations on eight curves include rank-one and rank-two examples in which the anomalous wild and tame scalars differ. Preprint v2.0.0, December 28, 2026. Sole responsible human author omoriray. OpenAI Codex assisted with mathematical development and review of arguments, drafting all sections, bibliography checks, certificate programming and builds. See Section 1.1 for the scope of AI assistance and limitations.",
+  "description": "We give integral character coordinates and sharp detection bounds for cyclic prime-power group rings. We prove finite-field rigidity one degree beyond a symmetric determinant with two sharp exceptions. Under explicit arithmetic hypotheses we unify ordinary and supersingular calibration and obtain restricted determinants for anomalous quotients of dimension one or two in the stated ranks. Independently of calibration we determine the ordinary cyclotomic characteristic ideals at three for 65a1 and 389a1 and compute both leading units modulo nine. Preprint v3.0.0, December 28, 2026. Zenodo will assign the v3.0.0 version DOI upon release. Sole responsible human author omoriray. OpenAI Codex assisted with mathematical development and review of arguments, drafting all sections, bibliography checks, certificate programming and builds. See Section 1.1 for the scope of AI assistance and limitations.",
   "keywords": [
     "elliptic curves",
     "Mazur-Tate elements",
     "Cassels-Tate pairings",
     "cyclotomic heights",
+    "Iwasawa theory",
+    "finite fields",
     "MSC 2020 11G40",
     "MSC 2020 11G05",
     "MSC 2020 11R23",

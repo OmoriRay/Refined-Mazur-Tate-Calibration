@@ -1,7 +1,8 @@
 """Reproduce the calibration experiments. Run with Python >= 3.9.
 
 Expected counterexamples and mutation rejections must pass.
-Global checks of the proposed ranks, generators and Sha orders assume exact BSD.
+The global Sha table uses BSD. The separate rank and normalization
+certificates use no BSD data.
 """
 from fractions import Fraction as F
 from functools import lru_cache
@@ -460,7 +461,7 @@ def symbols(E, q):
     return exact
 
 
-def rank(rows, p, bound=None):
+def echelon(rows, p, bound=None):
     basis = {}
     for row in rows:
         v = [x % p for x in row]
@@ -471,11 +472,15 @@ def rank(rows, p, bound=None):
                 t = pow(v[j], -1, p)
                 basis[j] = [x*t % p for x in v]
                 if len(basis) == bound:
-                    return bound
+                    return basis
                 break
             t = v[j]
             v[j:] = [(x-t*y) % p for x, y in zip(v[j:], basis[j][j:])]
-    return len(basis)
+    return basis
+
+
+def rank(rows, p, bound=None):
+    return len(echelon(rows, p, bound))
 
 
 def glue(p):
@@ -609,6 +614,44 @@ def rigidity(p, r, transfer):
     show("finite-field transfer" if transfer else "determinant rigidity", l=p, r=r, columns=len(mon), rank=d,
          vanishing_nullity=nullity, manuscript_pass=manuscript_pass,
          vanishing_only_pass=not exceptional)
+
+
+def cubic_rigidity():
+    points = list(product(range(3), repeat=3))
+    det = tuple(determinant(x, 2) % 3 for x in points)
+    mon = [e for e in points if sum(e) <= 3]
+    rows = [[prod(a**i for a, i in zip(x, e)) % 3 for e in mon] for x in points]
+    singular = [row for row, d in zip(rows, det) if not d]
+    pivots = echelon(singular, 3)
+    free = [i for i in range(len(mon)) if i not in pivots]
+    check((len(points), len(singular), len(mon), len(pivots), len(free)) == (27, 9, 17, 9, 8))
+
+    # Back substitute one free coordinate at a time, then evaluate on all matrices.
+    basis = []
+    for j in free:
+        v = [int(i == j) for i in range(len(mon))]
+        for i in sorted(pivots, reverse=True):
+            v[i] = -sum(a*b for a, b in zip(v, pivots[i])) % 3
+        basis.append([sum(a*b for a, b in zip(v, row)) % 3 for row in rows])
+    check(rank(basis, 3) == len(free))
+    check(all(not x for v in basis for x, d in zip(v, det) if not d))
+    exact = set()
+    cases = 0
+    for coeff in product(range(3), repeat=len(free)):
+        cases += 1
+        vals = tuple(sum(a*b for a, b in zip(coeff, row)) % 3 for row in zip(*basis))
+        if all(bool(x) == bool(d) for x, d in zip(vals, det)):
+            exact.add(vals)
+    multiples = {det, tuple(-d % 3 for d in det)}
+    cubic = tuple((-a*d+b*(a*a-1)) % 3 for (a, b, _), d in zip(points, det))
+    other = exact-multiples
+    check((cases, len(exact), len(exact & multiples), len(other)) == (6561, 18, 2, 16))
+    check(cubic in other)
+    reject("cubic missing linear term", tuple((x+b) % 3 for x, (_, b, _) in zip(cubic, points)) in exact)
+    reject("cubic determinant multiple", cubic in multiples)
+    show("cubic rigidity", matrices=len(points), singular=len(singular), monomials=len(mon),
+         rank=len(pivots), dimension=len(free), cases=cases, exact=len(exact),
+         multiples=len(exact & multiples), nonproportional=len(other), witness=cubic)
 
 
 def square(p, r):
@@ -1466,6 +1509,142 @@ def anomalous(E, pts, primes):
              restricted=restricted, raw_projection=raw, slice=values, c=scalar, u=u)
 
 
+def ordinary_coefficients(E, p):
+    # Use negative powers directly, independently of arithmetic_tower's
+    # polynomial representative. Both coefficients are stable for odd p.
+    check(ap(E, p) == -2 and wild_bins(E, p, 0) == [0])
+    previous = [0]
+    layers = []
+    for n in (1, 2):
+        m = p**n
+        alpha = unit_root(ap(E, p), p, n)
+        bins = wild_bins(E, p, n)
+        b = [residue(x*pow(alpha, -n-1, m)-y*pow(alpha, -n-2, m), m)
+             for x, y in zip(bins, previous*p)]
+        check(sum(b) % m == comb(m, 2) % m == 0)
+        coeff = [sum(x*comb(j+i-1, i) for j, x in enumerate(b)) % m for i in (1, 2)]
+        layers.append(dict(alpha=alpha, raw=bins, stabilized=b, coeff=coeff))
+        previous = bins
+    return layers
+
+
+def rank_certificates():
+    for E, P, q, expected in (
+            (A65, (1, 0), 5, [(4, 4), (6, 3)]),
+            (D389, (0, 0), 389, [(5, 5, 5, 5), (6, 3, 6, 2), (9, 9, 3, 9)])):
+        points = [P]
+        if E == D389:
+            Q = (1, 0)
+            diff = add(E, Q, (0, -1))
+            check(diff == (-1, 1))
+            points.extend([Q, diff])
+        delta = invariants(E)[-1]
+        reductions = []
+        for j in (2, 3, 5):
+            if not delta % j:
+                continue
+            size = j+1-ap(E, j)
+            def order(R):
+                for i in range(1, size+1):
+                    T = mul(E, i, R)
+                    if T is None or T[0].denominator % j == 0:
+                        return i
+                raise AssertionError((E, j, R))
+            reductions.append((size, *map(order, points)))
+        check(reductions == expected and reductions[0][0] % 3)
+        # At 3, Q-P has order two. At 5 on 389a1, P generates and Q
+        # has order three. These give the rows of reduction modulo triples.
+        rows = [[1]] if E == A65 else [[1, 1], [1, 0]]
+        lower = rank(rows, 3)
+        if E == D389:
+            reject("dependent rank witnesses", rank(rows[:1], 3) == lower)
+
+        check(image_check(E, 3) == (q, 2))
+        disc = ap(E, 2)**2-8
+        def full_inertia(v, discriminant):
+            return v % 3 != 0 and discriminant % 3 == 2
+        v = factors(abs(delta))[q]
+        check(v == 1 and full_inertia(v, disc))
+        reject("nonprimitive Tate parameter", full_inertia(3*v, disc))
+
+        paths = symbols(E, 9)
+        check(paths == exact_paths(E, 9))
+        scaled = [2*x for x in paths]
+        check(scaled == ([1, 0, -1, -1, 0, 1] if E == A65 else [-1, 2, -1, -1, 2, -1]))
+        first, second = ordinary_coefficients(E, 3)
+        check((first["alpha"], second["alpha"]) == (1, 4))
+        check(first["coeff"] == ([2, 2] if E == A65 else [0, 2]))
+        check(second["stabilized"] == ([1, 8, 8, 2, 7, 1, 1, 8, 0] if E == A65 else
+                                       [8, 8, 2, 7, 7, 2, 8, 8, 4]))
+        upper = next(i for i, x in enumerate(first["coeff"], 1) if x)
+        check(lower == upper and second["coeff"][:lower] == [0]*(lower-1)+[8])
+        raw = sum(x*comb(j+lower-1, lower) for j, x in enumerate(second["raw"]))
+        reject("unstabilized mod nine", residue(raw, 9) == second["coeff"][lower-1])
+        show("ordinary at three", N=conductor(E)[0], reductions=reductions, inertia=[q, v],
+             discriminant=disc, doubled=list(map(int, scaled)), first=first, second=second,
+             lower=lower, upper=upper, mu=0, lam=upper, unit=second["coeff"][upper-1])
+
+
+def normalization_37():
+    def bounds(x):
+        return [x.lo*10**12//SCALE, -(-x.hi*10**12//SCALE)]
+
+    def chi(a, p):
+        return (pow(a, (p-1)//2, p)+1) % p-1
+
+    check(root_number(A37) == -1 and torsion(A37) == 1)
+    check(image_check(A37, 5) == (37, 3))
+    reject("nonsplit twist", chi(-7, 5) == 1)
+    reg, bound = lattice(A37, [(0, 0)])
+    value = leading(A37, 37, 1)
+    ratio = value/(period(A37)*reg)
+    check(bound == 32 and bounds(ratio) == [992029429917, 1008351822197])
+    check(162**2*SCALE < 163**2*ratio.lo <= 163**2*ratio.hi < 164**2*SCALE)
+    aa = coefficients(A37, 37, 1024)
+    for d, twist in ((-4, (0, 0, 0, -16, -16)), (-11, (0, 0, 1, -121, -333))):
+        check(chi(d, 37) == chi(d, 5) == 1)
+        t = series(2*PI/((-d)*box(37).sqrt()))
+        x, total = box(1), box(0)
+        for j in range(1, 1025):
+            x *= t
+            character = chi(j, 11) if d == -11 else (0, 1, 0, -1)[j % 4]
+            total += 2*x*aa[j]*character/j
+        tail = 4*x*t/(box(1)-t)
+        L = total+Box(-tail.hi, tail.hi)
+        normalized = L/period(twist)
+        check(L.lo > 0 and matches([F(1)], [normalized], 326))
+        if d == -11:
+            check(invariants(twist)[-1] == 37*11**6)
+            check(bounds(L) == [1478243417292, 1478243417293])
+        show("split twist", d=d, central_1e12=bounds(L), ratio_1e12=bounds(normalized))
+
+    first, second = ordinary_coefficients(A37, 5)
+    a1 = second["coeff"][0]
+    check((first["coeff"][0], second["alpha"], a1) == (1, 13, 21))
+    e = (1-pow(second["alpha"], -1, 25))**2 % 25
+    x, y = mul(A37, 8, (0, 0))
+    check((x, y) == (F(21, 25), F(-69, 125)))
+    T = -x/(y+F(1, 2))
+    solutions = [(c, h) for c, h in product(range(5), repeat=2)
+                 if (5+12*h-6*c*c) % 5 == (-26+272*c-48*c*h-16*c**3) % 5 == 0]
+    check(solutions == [(3, 2)])
+    sigma = T/5*(1+solutions[0][0]*T**2)
+
+    def log5(u):
+        return residue(sum((-1)**(j+1)*(u**4-1)**j/(4*j) for j in range(1, 8)), 125)
+
+    height = -2*pow(64, -1, 125)*log5(sigma) % 125
+    derivative = a1*log5(F(6)) % 125
+    check((residue(sigma, 125), log5(sigma), log5(F(6))) == (34, 40, 55))
+    check(e == 1 and derivative == e*height % 125 == 30)
+    reject("omitted sigma correction", -2*pow(64, -1, 125)*log5(T/5) % 125 == height)
+    reject("half height", 2*derivative % 125 == e*height % 125)
+    reject("reversed analytic variable", -derivative % 125 == e*height % 125)
+    show("rank one normalization", N=37, ratio_1e12=bounds(ratio), sigma=residue(sigma, 125),
+         log_gamma=log5(F(6)), alpha=second["alpha"], euler=e, A1=a1, derivative=derivative,
+         height=height, unit_ratio=derivative//5*pow(e*height//5, -1, 25) % 25)
+
+
 def extensions():
     for p in (3, 5, 7):
         jets(p)
@@ -1513,9 +1692,14 @@ def main():
     check(len(mutations) == 8, mutations)
     extensions()
     check(len(mutations) == 29, mutations)
+    cubic_rigidity()
+    rank_certificates()
+    normalization_37()
+    check(len(mutations) == 38, mutations)
     show("mutations caught", count=len(mutations), cases=sorted(mutations))
     show("summary", seconds=round(time.perf_counter()-start, 3), curves_pass=True,
-         manuscript_pass=True, sharpness_pass=True, cyclotomic_pass=True, extensions_pass=True)
+         manuscript_pass=True, sharpness_pass=True, cyclotomic_pass=True, extensions_pass=True,
+         cubic_pass=True, iwasawa_pass=True, normalization_pass=True)
     return 0
 
 

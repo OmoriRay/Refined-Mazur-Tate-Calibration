@@ -11,7 +11,7 @@ import { deflateSync, inflateSync } from 'node:zlib';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const title = 'Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements';
 const author = 'omoriray';
-const release = '2.0.0';
+const release = '3.0.0';
 const conceptDoi = '10.5281/zenodo.25701587';
 const previousDoi = '10.5281/zenodo.25701588';
 const date = 'December 28, 2026';
@@ -84,18 +84,21 @@ function checkSources() {
   assert(meta.related_identifiers.some(x => x.identifier === repository));
   assert(cff.includes('\ndate-released: ' + meta.publication_date + '\n'));
   assert(cff.includes('\npreferred-citation:\n  type: unpublished\n'));
-  assert.doesNotMatch(cff, /^ *doi:/m, 'No v2 DOI assigned');
+  assert.doesNotMatch(cff, /^ *doi:/m, 'No version DOI assigned');
   assert(cff.includes(`\nidentifiers:\n  - type: doi\n    value: "${conceptDoi}"\n`));
   assert(readme.includes(`Concept DOI [${conceptDoi}](https://doi.org/${conceptDoi})`));
   assert(readme.includes(`v1.0.0 DOI [${previousDoi}](https://doi.org/${previousDoi})`));
   for (const data of [readme, cff, read('.zenodo.json')]) {
+    assert(data.includes('Zenodo will assign the v' + release + ' version DOI upon release.'));
     assert(data.includes(notice) && data.includes(repository));
     assert.doesNotMatch(data, /local preprint|not yet publicly released/i);
   }
   assert.match(read('.gitattributes'), /^\*\.pdf -text\b/m);
 
   const [main, submission] = editions.map(name => read('paper/' + name + '.tex'));
-  assert.doesNotMatch(main, /undefined/i);
+  assert.match(readme, /SHA-256[^\n]*\n`[0-9a-f]{64}`/);
+  assert.doesNotMatch(main, /undefined|[a-f0-9]{64}/i);
+  assert.doesNotMatch(main, /\((?:Art|V|GZ)\)/);
   assert(main.includes('\\date{' + date + ' (v' + release + ')}'));
   assert(submission === main, 'TeX editions must be byte-identical');
   assert.deepEqual(main.match(/^% (?:BEGIN|END)_DISCLOSURE$/gm),
@@ -121,22 +124,24 @@ function checkSources() {
   const refs = matches(/\\(?:eqref|ref|pageref)\{([^}]+)\}/g);
   assert.equal(labels.length, new Set(labels).size);
   assert.deepEqual(refs.filter(k => !labels.includes(k)), []);
-  assert.deepEqual(matches(/\\begin\{theorem\}.*?\\label\{thm([A-Z])\}/g), [...'ABCDEFGHIJK']);
-  assert.deepEqual(matches(/\\begin\{ecor\}.*?\\label\{([^}]+)\}/g), ['bsdcor', 'gzcor']);
+  assert.deepEqual(matches(/\\begin\{theorem\}.*?\\label\{thm([A-Z])\}/g), [...'ABCDEF']);
+  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 6);
+  for (const key of ['MS', 'Kato', 'SW', 'Colmez', 'PR']) assert(tex.includes('\\bibitem{' + key + '}'));
   assert.equal(matches(/\\begin\{(proof)\}/g).length,
-    matches(/\\begin\{(theorem|proposition|lemma|corollary|ecor)\}/g).length);
+    matches(/\\begin\{(theorem|proposition|lemma|corollary)\}/g).length);
   const keys = matches(/\\bibitem\{([^}]+)\}/g);
   const cites = matches(/\\cite(?:\[[^\]]+\])?\{([^}]+)\}/g).flatMap(s => s.split(','));
   assert.deepEqual(keys.sort(), [...new Set(cites)].sort());
   console.log('Editions: identical sources and disclosure; metadata PASS');
-  console.log('Paper: theorems A-K, corollaries E.1-E.2, ' + keys.length + ' cited entries');
+  console.log('Paper: theorems A-F, ' + keys.length + ' cited entries');
 }
 
 function certificateTables(records) {
   const names = { '37a1': '37a1', B: 'B', '65a1': '65a1', G: 'G',
     '389a1': '389a1', F1: 'F_1', '2.2 singular F1': 'F_1', J: 'J', K: 'K' };
   const tables = { global: [], tame: [], local: [], symbols: [], wild: [],
-    supersingular: [], anomalous: [], second: [] };
+    supersingular: [], anomalous: [], second: [], reductions: [], first3: [], second3: [],
+    twists: [], iwasawa: [], manin: [] };
   const row = (...fields) => fields.join(' & ') + ' \\\\';
   const matrix = C => C.length === 1 ? C[0][0] :
     '\\mat{' + C[0][0] + '}{' + C[0][1] + '}{' + C[1][1] + '}';
@@ -144,11 +149,12 @@ function certificateTables(records) {
     assert(Object.hasOwn(names, item.test), 'Unknown curve label for ' + item.test);
     return '$' + names[item.test] + '$';
   };
-  let vector, symbolCount = 0;
+  const tuple = v => '$(' + v.join(',') + ')$';
+  const interval = v => '$[' + v.join(',') + ']$';
+  let vector, modelLabel, manin, symbolCount = 0;
   for (const x of records) {
     if (['arithmetic tower', 'supersingular', 'anomalous'].includes(x.test)) {
       const label = curve(records.find(y => y.N === x.N && y.rank_input > 0));
-      const tuple = v => '$(' + v.join(',') + ')$';
       if (x.test === 'arithmetic tower') {
         tables.second.push(row(label, x.p, x.r, x.size, x.leading));
       } else if (x.test === 'supersingular') {
@@ -158,10 +164,30 @@ function certificateTables(records) {
           x.factor, tuple(x.slice.slice(3, 6)), x.c, x.u));
       }
     }
+    if (x.rank_input !== undefined) modelLabel = curve(x);
+    if (x.test === 'Manin') manin = x;
+    if (x.test === 'normalization') {
+      assert.equal(manin.eigendimension, 1);
+      tables.manin.push(row(modelLabel, manin.sign === 1 ? '$+$' : '$-$', manin.dimension,
+        '$' + manin.Hecke.join(',') + '$', x.denominator, '$' + x.scale + '$'));
+    }
+    if (x.test === 'ordinary at three') {
+      const label = curve(records.find(y => y.N === x.N && y.rank_input > 0));
+      tables.iwasawa.push(row(label.slice(1, -1), x.lower, '(' + x.mu + ',' + x.lam + ')',
+        x.unit, x.lower === 1 ? '(T)' : '(T^' + x.lower + ')'));
+      const reductions = x.reductions.map(tuple);
+      if (x.N === 65) reductions.push('--');
+      tables.reductions.push(row(label, ...reductions));
+      tables.first3.push(row(label, tuple(x.doubled), tuple(x.first.raw), tuple(x.first.coeff)));
+      tables.second3.push(row(label, tuple(x.second.raw), tuple(x.second.stabilized), tuple(x.second.coeff)));
+    }
+    if (x.test === 'split twist') {
+      tables.twists.push(row('$' + x.d + '$', interval(x.central_1e12), interval(x.ratio_1e12)));
+    }
     if (x.test === 'global') {
       const model = records.find(y => y.N === x.N && y.rank_input > 0);
       tables.global.push(row(curve(model), x.search_bound, ...[x.regulator_1e4,
-        x.leading_1e4, x.relative_1e4].map(a => '$[' + a.join(',') + ']$')));
+        x.leading_1e4, x.relative_1e4].map(interval)));
     }
     if (x.test === 'symbols') vector = x.first_half;
     if (x.test === 'cyclotomic' || x.local || x.test === '2.2 singular F1') {
@@ -201,13 +227,26 @@ function checkCertificates(output) {
   const results = type => records.filter(x => x.test === type);
   const summary = records.at(-1);
   assert.equal(summary.test, 'summary');
-  for (const flag of ['curves_pass', 'manuscript_pass', 'sharpness_pass', 'cyclotomic_pass', 'extensions_pass']) {
+  for (const flag of ['curves_pass', 'manuscript_pass', 'sharpness_pass', 'cyclotomic_pass', 'extensions_pass',
+    'cubic_pass', 'iwasawa_pass', 'normalization_pass']) {
     assert.equal(summary[flag], true, flag);
   }
   const mutations = results('mutations caught')[0];
-  assert.equal(mutations.count, 29);
+  assert.equal(mutations.count, 38);
   assert.equal(mutations.cases.length, mutations.count);
   assert.equal(new Set(mutations.cases).size, mutations.count);
+  const cubic = results('cubic rigidity');
+  assert.deepEqual(cubic.map(x => [x.matrices, x.singular, x.monomials, x.rank, x.dimension,
+    x.cases, x.exact, x.multiples, x.nonproportional]), [[27, 9, 17, 9, 8, 6561, 18, 2, 16]]);
+  assert.deepEqual(results('ordinary at three').map(x => [x.N, x.inertia, x.discriminant,
+    x.first.alpha, x.second.alpha, x.lower, x.upper, x.mu, x.lam, x.unit]), [
+    [65, [5, 1], -7, 1, 4, 1, 1, 0, 1, 8],
+    [389, [389, 1], -4, 1, 4, 2, 2, 0, 2, 8],
+  ]);
+  assert.deepEqual(results('split twist').map(x => x.d), [-4, -11]);
+  assert.deepEqual(results('rank one normalization').map(x => [x.N, x.ratio_1e12, x.sigma,
+    x.log_gamma, x.alpha, x.euler, x.A1, x.derivative, x.height, x.unit_ratio]),
+    [[37, [992029429917, 1008351822197], 34, 55, 13, 1, 21, 30, 30, 1]]);
   assert.deepEqual(results('parity limits').map(x => [x.p, x.even, x.odd]), [[17, 0, 140]]);
   assert.deepEqual(results('tower').map(x => [x.basis, x.overlap, x.divided_overlap]),
     [[9, 3, 2], [25, 5, 4], [49, 7, 6], [27, 9, 8]]);
@@ -245,14 +284,17 @@ function checkCertificates(output) {
     [x.test === 'F1' ? 'F_1' : x.test, x.N, tuple(x.model), x.delta,
       x.Tamagawa, x.torsion, x.Sha_input, x.basis.map(tuple).join(',') || '--'].map(String));
   assert.deepEqual(models.sort(), expected.sort(), 'Models, global invariants and bases');
-  for (const [key, lines] of Object.entries(certificateTables(records))) {
+  const tables = certificateTables(records);
+  for (const [key, lines] of Object.entries(tables)) {
     assert(main.includes('% BEGIN_TABLE ' + key + '\n' + lines + '\n% END_TABLE ' + key + '\n'),
       'Incorrect certificate table ' + key);
   }
-  console.log('Certificates: 8 curves, 9 exact tables, 331 original scaled symbols, 4 ordinary tests');
+  console.log('Certificates: 8 curves, ' + (1 + Object.keys(tables).length)
+    + ' exact tables, 331 original scaled symbols, 4 ordinary tests');
   console.log('Towers: 4 algebraic, 1548 precision cases, 5 arithmetic second layers');
   console.log('Extensions: 3 supersingular + 289 mixed, parity through layer 3, 4 anomalous levels + 36 mixed');
-  console.log('Projection costs: 23 pairs, 4 raw zeros; 29/29 mutations PASS');
+  console.log('Cubic: 6561 candidates, 18 exact = 2 + 16; ordinary at 3: units 8 mod 9; 37a1: 30 mod 125');
+  console.log('Projection costs: 23 pairs, 4 raw zeros; 38/38 mutations PASS');
 }
 
 // Read only the PDF 1.5 stream layout emitted by Tectonic 0.17.0.

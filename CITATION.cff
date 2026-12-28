@@ -3,7 +3,7 @@ message: "Please cite this preprint by author, title and version."
 title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
 authors:
   - family-names: "omoriray"
-version: "2.0.0"
+version: "3.0.0"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25701587"
@@ -15,11 +15,13 @@ keywords:
   - "Mazur-Tate elements"
   - "Cassels-Tate pairings"
   - "cyclotomic heights"
+  - "Iwasawa theory"
+  - "finite fields"
   - "MSC 2020 11G40"
   - "MSC 2020 11G05"
   - "MSC 2020 11R23"
   - "MSC 2020 11F67"
-abstract: "We give integral gluing criteria for cyclic prime-power group rings and sharp bounds for detecting vanishing to finite precision. Under explicit arithmetic inputs we compare tame calibration with raw supersingular residues and describe the norm defect, projected recovery and restricted determinant at anomalous primes. Exact calculations on eight curves include rank-one and rank-two examples in which the anomalous wild and tame scalars differ."
+abstract: "We give integral character coordinates and sharp detection bounds for cyclic prime-power group rings. We prove finite-field rigidity one degree beyond a symmetric determinant with two sharp exceptions. Under explicit arithmetic hypotheses we unify ordinary and supersingular calibration and obtain restricted determinants for anomalous quotients of dimension one or two in the stated ranks. Independently of calibration we determine the ordinary cyclotomic characteristic ideals at three for 65a1 and 389a1 and compute both leading units modulo nine."
 preferred-citation:
   type: unpublished
   title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
@@ -28,4 +30,4 @@ preferred-citation:
   url: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
   year: 2026
   month: 12
-  notes: "Preprint v2.0.0, December 28, 2026."
+  notes: "Preprint v3.0.0, December 28, 2026. Zenodo will assign the v3.0.0 version DOI upon release."
