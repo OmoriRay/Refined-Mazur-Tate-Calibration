@@ -146,7 +146,17 @@ def contact(E, point, q, l):
     t = (3*u**4+B*u**3+3*C*u*u+3*H*u+K) % q
     z = s*(2*u**6+B*u**5+5*C*u**4+10*H*u**3+10*K*u*u
            +(B*K-C*H)*u+C*K-H*H) % q
-    psi = {3: t, 5: z*s**3-t**3, 7: (z*s**3-t**3)*t**3-s*z**3}[l] % q
+    @lru_cache(None)
+    def division(i):
+        if i <= 4:
+            return (0, 1, s, t, z)[i]
+        m = i//2
+        if i % 2:
+            return (division(m+2)*division(m)**3-division(m-1)*division(m+1)**3) % q
+        return division(m)*pow(s, -1, q)*(
+            division(m+2)*division(m-1)**2-division(m-2)*division(m+1)**2) % q
+
+    psi = division(l)
     value = -2*log[psi] % l
     check(valid_contact(value, log[f], log[W], n, l)
           and ((ap(E, q)-2)*value+log[W]) % l == 0, E, P, psi, f, W)
@@ -937,6 +947,7 @@ def image_check(E, l):
                 if t != l and delta % t and
                 pow(ap(E, t)**2-4*t, (l-1)//2, l) == l-1)
     show("image", l=l, multiplicative=bad, irreducible=good)
+    return bad, good
 
 
 def calibration(name, E, N, points, tests, sha=1):
@@ -1053,6 +1064,424 @@ def calibration(name, E, N, points, tests, sha=1):
             show("G scaled symbols at q=31", vector=[int(x) for x in vector], local_data_corrected=True)
 
 
+def fold(v, q):
+    return [sum(v[i::q]) for i in range(q)]
+
+
+def coordinates(v, p):
+    """All primitive evaluations, in the power bases of zeta."""
+    if len(v) == 1:
+        return [v]
+    q = len(v)//p
+    top = [x-v[-q+i % q] for i, x in enumerate(v[:-q])]
+    return coordinates(fold(v, q), p)+[top]
+
+
+def reconstruct(values, p, divided=False):
+    # A tuple without augmentation determines coefficients up to the
+    # constant vector. Normalize its last coefficient to zero.
+    v = [0] if divided else values[0]
+    for top in values[int(not divided):]:
+        q = len(v)
+        b = fold(top, q)
+        shift = b[-1]-v[-1] if divided else 0
+        corrections = [divmod(x+shift-y, p) for x, y in zip(v, b)]
+        if any(rem for _, rem in corrections):
+            return None
+        v = [x+corrections[i % q][0] for i, x in enumerate(top+[0]*q)]
+    return v
+
+
+def elementary_divisors(columns, p):
+    """Diagonalize the evaluation matrix over Z_(p) by least-valuation pivots."""
+    def valuation(x):
+        a = x.numerator
+        e = 0
+        while a % p == 0:
+            e += 1
+            a //= p
+        return e
+
+    rows = [list(map(F, row)) for row in zip(*columns)]
+    powers = []
+    while rows:
+        e, i, j = min((valuation(x), i, j) for i, row in enumerate(rows)
+                      for j, x in enumerate(row) if x)
+        powers.append(e)
+        pivot = rows.pop(i)
+        divisor = pivot.pop(j)
+        for row in rows:
+            multiple = row.pop(j)/divisor
+            check(multiple.denominator % p)
+            if multiple:
+                for k, x in enumerate(pivot):
+                    row[k] -= multiple*x
+    return powers
+
+
+def tower(p, n):
+    size = p**n
+    columns = []
+    for i in range(size):
+        v = [int(i == j) for j in range(size)]
+        coords = coordinates(v, p)
+        columns.append(sum(coords, []))
+        check(reconstruct(coords, p) == v)
+        check(reconstruct(coords[1:], p, True) == [x-v[-1] for x in v])
+    # In the divided ring omit augmentation and the last group basis vector.
+    powers = [n-j for j in range(n, 0, -1) for _ in range(p**j-p**(j-1))]
+    check(elementary_divisors(columns, p) == powers+[n])
+    check(elementary_divisors([c[1:] for c in columns[:-1]], p) == powers)
+    q = size//p
+    one = coordinates([1]+[0]*(size-1), p)
+    for j in range(q+1):
+        # Add (1-zeta_n)^j. The ordinary and divided overlap
+        # thresholds differ by exactly one.
+        b = one[-1].copy()
+        for i in range(j+1):
+            b[i] += (-1)**i*comb(j, i)
+        case = one[:-1]+[b]
+        full = reconstruct(case, p)
+        reduced = reconstruct(case[1:], p, True)
+        check((full is not None) == (j >= q))
+        check((reduced is not None) == (j >= q-1))
+        if j == q-1:
+            reject("top overlap digit", full is not None)
+            check((sum(reduced)-1) % size != 0)
+            reject("constant mod p only", sum(reduced) % size == 1)
+            check((sum(reduced)-1) % p == 0)
+    for j in (1, q):
+        v = [(-1)**i*comb(j, i) for i in range(size)]
+        coords = coordinates(v, p)
+        bad = [[0]*len(x) for x in coords[:-1]]+[coords[-1]]
+        check((reconstruct(bad[1:], p, True) is not None) == (j == q))
+        if j == 1:
+            reject("separate divisibility", reconstruct(bad[1:], p, True) is not None)
+            # Multiplication by X^q gives an integral undivided tuple.
+            w = [(-1)**i*comb(q+1, i) for i in range(size)]
+            check(reconstruct(bad[:-1]+[coordinates(w, p)[-1]], p) is not None)
+    show("tower", p=p, n=n, basis=size, overlap=q, divided_overlap=q-1,
+         smith=[powers.count(e) for e in range(n)]+[1])
+
+
+def jets(p):
+    cases = 0
+    for m in (1, 2, 3):
+        for r in range(2, p*p+3):
+            threshold = m+(r > p)+(r > p*p)
+            for n in range(6):
+                ambiguity = [comb(p**n, i) % p**m for i in range(1, r+1)]
+                divisible = not any(ambiguity[:-1])
+                check(divisible == (n >= threshold), p, n, m, r)
+                through_r = m+(r >= p)+(r >= p*p)
+                check((not any(ambiguity)) == (n >= through_r), p, n, m, r)
+                check((ambiguity[0] == 0) == (n >= m))
+                if n == threshold and through_r > threshold:
+                    reject("jet endpoint", not any(ambiguity))
+                cases += 1
+                if n == threshold-1:
+                    reject("one layer too low", divisible)
+    show("jet precision", p=p, cases=cases)
+
+
+@lru_cache(None)
+def exact_paths(E, m):
+    v = [normalization(E)*x for x in raw_symbols(E, m)]
+    check(len(v) == len(labels(m)) and v == v[::-1])
+    return v
+
+
+def wild_bins(E, p, n):
+    m = p**(n+1)
+    exponents = {pow(1+p, (p-1)*i, m): i for i in range(p**n)}
+    check(len(exponents) == p**n)
+    bins = [F(0)]*p**n
+    for i, x in zip(labels(m), exact_paths(E, m)):
+        j = exponents[pow(i, p-1, m)]
+        if n:
+            check((j+fermat(i, p)) % p == 0)
+        bins[j] += x
+    check(sum(bins) == 0)
+    return bins
+
+
+def unit_root(a, p, digits):
+    alpha = a % p
+    for i in range(1, digits):
+        step = p**i
+        alpha, = (t for t in range(alpha, step*p, step) if (t*t-a*t+p) % (step*p) == 0)
+    return alpha
+
+
+def arithmetic_tower(E, p, r):
+    a = ap(E, p)
+    low, high = wild_bins(E, p, 1), wild_bins(E, p, 2)
+    check(fold(high, p) == [a*x for x in low] and wild_bins(E, p, 0) == [0])
+    m = p*p
+    if a % p:
+        # Hensel lift and stabilize before testing the cyclic quotient.
+        alpha = unit_root(a, p, 2)
+        high = [(x*pow(alpha, -3, m)-y*pow(alpha, -4, m)) % m
+                for x, y in zip(high, low*p)]
+        target = [x*pow(alpha, -2, m) % m for x in low]
+        check([x % m for x in fold(high, p)] == target)
+        reject("missing transfer", [a*x*pow(alpha, -3, m) % m for x in low] == target)
+    else:
+        check(a == 0)
+    # Work with the exact polynomial of these lifts (sum is a
+    # multiple of m). Correct augmentation by changing only g^0.
+    v = [residue(high[-i], m) for i in range(m)]
+    check(sum(v) % m == 0)
+    v[0] -= sum(v)
+    check(reconstruct(coordinates(v, p), p) == v)
+    linear = -sum(i*x for i, x in enumerate(v))
+    leading = linear
+    if r == 2:
+        check(linear % m == 0)
+        leading = sum(comb(i, 2)*x for i, x in enumerate(v))+linear//m*comb(m, 2)
+    show("arithmetic tower", N=conductor(E)[0], p=p, size=m, r=r,
+         stabilized=bool(a % p), leading=leading % m)
+
+
+def supersingular():
+    for E, p, pts, expected in (
+            (A37, 17, [(0, 0)], (4, 4)),
+            (A37, 19, [(0, 0)], (13, 13)),
+            (D389, 107, [(0, 0), (1, 0)], (43, 43))):
+        check(image_check(E, p) == {17: (37, 3), 19: (37, 2), 107: (389, 2)}[p], E, p)
+        if p == 107:
+            reject("square Frobenius discriminant", pow(ap(E, 3)**2-12, 53, p) == p-1)
+        N, tam = conductor(E)
+        check(N % p and ap(E, p) == 0 and tam == 1)
+        bins = wild_bins(E, p, 1)
+        r = len(pts)
+        diag = [Ddiag(E, P, p, p+1) for P in pts]
+        det = diag[0]
+        if r == 2:
+            diag.append(Ddiag(E, add(E, *pts), p, p+1))
+            a, b, c = diag
+            det = (a*b-((c-a-b)*pow(2, -1, p))**2) % p
+            check(diag == [50, 96, 25])
+            reject("unpolarized contact", a*b % p == det)
+        value = Fcyc(bins, 1, p, r)
+        check((det, value) == expected)
+        check(value == residue(sum(x*comb(j+r-1, r) for j, x in enumerate(bins)), p))
+        reject("supersingular sign", -value % p == det)
+        show("supersingular", N=N, p=p, r=r, diag=diag, det=det, raw=value,
+             u=value*pow(det, -1, p) % p, symbols=p*(p-1))
+
+
+def mixed_supersingular():
+    p, q, P = 17, 103, (0, 0)
+    g, logs = logarithms(q, p)
+    local = contact(A37, P, q, p)
+    n, b = q+1-ap(A37, q), (ap(A37, q)-2) % p
+    C, D = local["C"], Ddiag(A37, P, p, p+1)
+    check((g, n, b, C, D) == (5, 86, 16, 7, 4))
+    check((local["U"], local["psi"], local["W"]) == ((26, 64), 38, 80))
+    tame = exact_paths(A37, q)
+    direct = residue(sum(x*logs[i] for i, x in enumerate(tame, 1)), p)
+    check(sum(tame) == 0 and direct == -n*C % p == 10)
+    reject("direct label reversal", direct == n*C % p)
+
+    m = q*p*p
+    grid = [[F(0)]*p for _ in range(p)]
+    for i, x in zip(labels(m), exact_paths(A37, m)):
+        grid[logs[i % q]][-fermat(i, p)] += x
+    check(sum(map(sum, grid)) == 0)
+    moments = [sum(i*sum(row) for i, row in enumerate(rows))
+               for rows in (grid, zip(*grid))]
+    check(moments == [-160, -2129])
+    zeros = []
+    for v, z in product(range(p), repeat=2):
+        bins = [F(0)]*p
+        for i, j in product(range(p), repeat=2):
+            bins[(v*i+z*j) % p] += grid[i][j]
+        B = Fcyc(bins, 1, p, 1)*pow(b, -1, p) % p
+        check(B == (v*C+z*D) % p)
+        if not B:
+            zeros.append((v, z))
+    check(len(zeros) == p and (14, 1) in zeros)
+    reject("omitted wild contact", (14*C) % p == 0)
+    show("mixed supersingular", p=p, q=q, g=g, n=n, local_data=local,
+         direct=direct, inverse=-direct % p, cases=p*p, zeros=len(zeros))
+
+
+def parity_limits():
+    p = 17
+    def raw(n):
+        v = wild_bins(A37, p, n)
+        return [v[-j] for j in range(len(v))]
+
+    def linear(v):
+        return -sum(j*x for j, x in enumerate(v))
+
+    previous = [raw(0), raw(1)]
+    coefficients = [linear(previous[1])]
+    normalized = []
+    for n in (2, 3):
+        v = raw(n)
+        q = p**(n-2)
+        check(fold(v, p*q) == [-x for x in previous[n-2]]*p)
+        coefficients.append(linear(v))
+        # Exact long division in gamma by f_{n-1}, then negate.
+        degree = (p-1)*q
+        quotient = [F(0)]*(len(v)-degree)
+        for j in reversed(range(len(quotient))):
+            quotient[j] = -v[j+degree]
+            for i in range(p):
+                v[j+i*q] += quotient[j]
+        check(not any(v) and fold(quotient, q) == previous[n-2])
+        normalized.append(linear(quotient))
+        if n == 3:
+            reject("parity sign", fold(quotient, q) == [-x for x in previous[1]])
+            reject("parity factor", linear(quotient) == -coefficients[-1])
+    check(coefficients == [-30, -289, -85901] and normalized == [17, 5053])
+    show("parity limits", p=p, raw=coefficients, normalized=normalized,
+         even=residue(normalized[0], p), odd=residue(normalized[1], p*p))
+
+
+def projection_costs(p):
+    """Measure the two Euler factors in the cyclotomic power basis."""
+    def cost(constant, weight, j):
+        v = [constant]+[0]*(p-1)
+        v[j] -= weight
+        v[-j] -= weight
+        # The only rational relation is the all-ones vector.
+        if len(set(v)) == 1:
+            return None
+        e = 0
+        while sum(v) % p == 0:
+            mean = sum(v)//p
+            v = list(accumulate(x-mean for x in v))
+            e += 1
+        return e
+
+    cases = zeros = 0
+    bound = isqrt(4*p)
+    for a in range(-bound, bound+1):
+        if a % p != 1:
+            continue
+        # The root error has valuation at least 3(p-1), above both costs.
+        inv = pow(unit_root(a, p, 3), -1, p**3)
+        for j in range(p):
+            raw = cost(a*a+1-p, a, j)
+            stabilized = cost(1+inv*inv, inv, j)
+            check(raw == (p-1 if not j else None if p == 3 else 2), p, a, j)
+            check(stabilized == (2*(p-1) if not j else 2), p, a, j)
+            if j and p > 3:
+                reject("constant raw cost", raw == p-1)
+            if not j:
+                reject("single stabilized factor", stabilized == p-1)
+            cases += 1
+            zeros += raw is None
+    show("projection costs", p=p, cases=cases, zeros=zeros)
+
+
+def anomalous(E, pts, primes):
+    p, a = 3, ap(E, 3)
+    N, tam = conductor(E)
+    check(image_check(E, p) == ((5, 2) if E == A65 else (389, 2)))
+    check(a == -2 and N % p and tam == 1)
+    # The first point reduces to order 3. Its triple generates
+    # E_1/E_2, excluding rational local 3-torsion.
+    P = pts[0]
+    check(mul(E, 3, P)[0].denominator == 9)
+    r = len(pts)
+    wild_det = 1  # Empty restricted determinant in rank one.
+    if r == 2:
+        x, y = P
+        R = add(E, pts[1], (x, -y-E[0]*x-E[2]))
+        check(R == (-1, 1))
+        twice = mul(E, 2, R)
+        check(twice == (F(10, 9), F(-35, 27)) and Ddiag(E, R, p, 2) == 0)
+        T = add(E, twice, mul(E, 6, P))
+        check(T == (F(2353, 1296), F(89999, 46656)))
+        wild_det = Ddiag(E, T, p, 1)
+        check(T[0].denominator % 81 == 0 and wild_det == 1)
+        reject("nonformal third part", Ddiag(E, R, p, 2) == wild_det)
+    pure = wild_bins(E, p, 1)
+    check(pure == ([1, -1, 0] if r == 1 else [-1, -1, 2]))
+    scalar = Fcyc(pure, 1, p, r)*pow(wild_det, -1, p) % p
+    check(scalar == 2)
+    basis = pts if r == 1 else pts+[(-2, -1)]
+    if r == 2:
+        check(basis[-1] == add(E, *pts))
+    check(all(smooth(E, Q) for Q in basis))
+    for q in primes:
+        g, logs = logarithms(q, p)
+        j, b = logs[3], (ap(E, q)-2) % p
+        diag = [contact(E, Q, q, p)["C"] for Q in basis]
+        det, restricted = diag[0], 0
+        if r == 2:
+            x, y, s = diag
+            det = (x*y-(s-x-y)**2) % p
+            restricted = (2*x+2*y-s) % p
+        check(det and b)
+        levels = []
+        for m in (q, 3*q, 9*q):
+            data = [[F(0)]*3 for _ in range(3)]
+            for i, x in zip(labels(m), exact_paths(E, m)):
+                data[logs[i % q]][-fermat(i, p) if m == 9*q else 0] += x
+            levels.append(list(map(sum, data)))
+        tame, first, raw = levels
+        check(sum(tame) == 0)
+        U = [a*x-tame[(i-j) % p]-tame[(i+j) % p] for i, x in enumerate(tame)]
+        check(first == U and raw == [a*x-2*y for x, y in zip(first, tame)])
+        u = Fcyc(tame, 1, p, r)*pow(b*det, -1, p) % p
+        check(u == 1 and Fcyc(raw, 1, p, r) == 0)
+        # Retain two base-3 digits after removing the Euler factor.
+        alpha = unit_root(a, p, 4)
+        inv = pow(alpha, -1, 81)
+        factor = (1+(1 if j else -2)*inv+inv**2) % 81
+        check(gcd(factor, 81) == (3 if j else 9))
+        stab = [(inv**2*x-3*inv**3*y) % 81 for x, y in zip(raw, first)]
+        check(stab == [factor*x % 81 for x in tame])
+        check(Fcyc([x/factor for x in stab], 1, p, r) == u*b*det % p)
+        reject("wrong stabilized multiplicity",
+               [(inv**2*x-inv**3*y) % 81 for x, y in zip(raw, first)] == stab)
+        if r == 2 and not j:
+            reject("premature rounding",
+                   Fcyc([x % 27/factor for x in stab], 1, p, r) == u*b*det % p)
+        if j:
+            check(not any(raw))
+            reject("raw zero projection", Fcyc(raw, 1, p, r) == u*b*det % p)
+        else:
+            check(raw == [6*x for x in tame])
+            check(raw == ([0, -6, 6] if r == 1 else [-12, 6, 6]))
+            recovered = Fcyc([x/6 for x in raw], 1, p, r)*pow(b*det, -1, p) % p
+            check(recovered == u)
+            reject("wrong anomalous divisor", Fcyc([x/3 for x in raw], 1, p, r) == u*b*det % p)
+        values = []
+        for z, v in product(range(p), repeat=2):
+            bins = [F(0)]*p
+            for i, k in product(range(p), repeat=2):
+                bins[(v*i+z*k) % p] += data[i][k]
+            value = Fcyc(bins, 1, p, r)*pow(b, -1, p) % p
+            mixed_det = 1 if r == 1 else v*restricted+z*wild_det
+            check(value == scalar*z*mixed_det % p)
+            values.append(value)
+        reject("wild equals tame", scalar == u)
+        show("anomalous", N=N, q=q, g=g, j=j, diag=diag, det=det, b=b, factor=factor,
+             restricted=restricted, raw_projection=raw, slice=values, c=scalar, u=u)
+
+
+def extensions():
+    for p in (3, 5, 7):
+        jets(p)
+        tower(p, 2)
+        projection_costs(p)
+    tower(3, 3)
+    for E, p, r in ((A65, 3, 1), (D389, 3, 2), (A37, 5, 1),
+                    (D389, 5, 2), (A37, 17, 1)):
+        arithmetic_tower(E, p, r)
+    supersingular()
+    mixed_supersingular()
+    parity_limits()
+    anomalous(A65, [(1, 0)], (19, 73))
+    anomalous(D389, [(0, 0), (1, 0)], (7, 61))
+
+
 def main():
     start = time.perf_counter()
     mutations.clear()
@@ -1082,9 +1511,11 @@ def main():
     calibration("65a1", A65, 65, [(1, 0)], [(7, 43)])
     cyclotomic()
     check(len(mutations) == 8, mutations)
+    extensions()
+    check(len(mutations) == 29, mutations)
     show("mutations caught", count=len(mutations), cases=sorted(mutations))
     show("summary", seconds=round(time.perf_counter()-start, 3), curves_pass=True,
-         manuscript_pass=True, sharpness_pass=True, cyclotomic_pass=True)
+         manuscript_pass=True, sharpness_pass=True, cyclotomic_pass=True, extensions_pass=True)
     return 0
 
 

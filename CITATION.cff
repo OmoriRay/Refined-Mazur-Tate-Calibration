@@ -3,8 +3,7 @@ message: "Please cite this preprint by author, title and version."
 title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
 authors:
   - family-names: "omoriray"
-version: "1.0.0"
-doi: "10.5281/zenodo.25701588"
+version: "2.0.0"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25701587"
@@ -20,14 +19,13 @@ keywords:
   - "MSC 2020 11G05"
   - "MSC 2020 11R23"
   - "MSC 2020 11F67"
-abstract: "We compare tame contact determinants with a stabilized first cyclotomic layer in every positive rank under explicit arithmetic inputs. We give an integral gluing criterion, prove a finite-field transfer theorem and report reproducible calculations on eight elliptic curves. Infinite-layer vanishing and a signed Gross-Zagier comparison are separate hypotheses."
+abstract: "We give integral gluing criteria for cyclic prime-power group rings and sharp bounds for detecting vanishing to finite precision. Under explicit arithmetic inputs we compare tame calibration with raw supersingular residues and describe the norm defect, projected recovery and restricted determinant at anomalous primes. Exact calculations on eight curves include rank-one and rank-two examples in which the anomalous wild and tame scalars differ."
 preferred-citation:
   type: unpublished
-  doi: "10.5281/zenodo.25701588"
   title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
   authors:
     - family-names: "omoriray"
   url: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
   year: 2026
   month: 12
-  notes: "Preprint v1.0.0, December 28, 2026."
+  notes: "Preprint v2.0.0, December 28, 2026."

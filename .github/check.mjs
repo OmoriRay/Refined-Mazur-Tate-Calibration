@@ -11,9 +11,9 @@ import { deflateSync, inflateSync } from 'node:zlib';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const title = 'Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements';
 const author = 'omoriray';
-const release = '1.0.0';
+const release = '2.0.0';
 const conceptDoi = '10.5281/zenodo.25701587';
-const versionDoi = '10.5281/zenodo.25701588';
+const previousDoi = '10.5281/zenodo.25701588';
 const date = 'December 28, 2026';
 const repository = 'https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration';
 const editions = ['main', 'tlms-submission'];
@@ -84,11 +84,10 @@ function checkSources() {
   assert(meta.related_identifiers.some(x => x.identifier === repository));
   assert(cff.includes('\ndate-released: ' + meta.publication_date + '\n'));
   assert(cff.includes('\npreferred-citation:\n  type: unpublished\n'));
-  assert(cff.includes(`\ndoi: "${versionDoi}"\n`));
-  assert(cff.includes(`\n  doi: "${versionDoi}"\n`));
+  assert.doesNotMatch(cff, /^ *doi:/m, 'No v2 DOI assigned');
   assert(cff.includes(`\nidentifiers:\n  - type: doi\n    value: "${conceptDoi}"\n`));
   assert(readme.includes(`Concept DOI [${conceptDoi}](https://doi.org/${conceptDoi})`));
-  assert(readme.includes(`v${release} DOI [${versionDoi}](https://doi.org/${versionDoi})`));
+  assert(readme.includes(`v1.0.0 DOI [${previousDoi}](https://doi.org/${previousDoi})`));
   for (const data of [readme, cff, read('.zenodo.json')]) {
     assert(data.includes(notice) && data.includes(repository));
     assert.doesNotMatch(data, /local preprint|not yet publicly released/i);
@@ -97,11 +96,8 @@ function checkSources() {
 
   const [main, submission] = editions.map(name => read('paper/' + name + '.tex'));
   assert.doesNotMatch(main, /undefined/i);
-  const contact = "\n% \\address{[Institution and postal address]}\n% \\email{[Corresponding author's email]}";
-  const byline = '\\author{' + author + '}';
   assert(main.includes('\\date{' + date + ' (v' + release + ')}'));
-  assert.equal(submission, main.replace(byline, byline + contact),
-    'The only permitted edition difference is the commented contact block');
+  assert(submission === main, 'TeX editions must be byte-identical');
   assert.deepEqual(main.match(/^% (?:BEGIN|END)_DISCLOSURE$/gm),
     ['% BEGIN_DISCLOSURE', '% END_DISCLOSURE']);
   const note = main.split('% BEGIN_DISCLOSURE')[1].split('% END_DISCLOSURE')[0].replace(/\s+/g, ' ');
@@ -111,11 +107,13 @@ function checkSources() {
     'sole responsible human author', 'human peer review', 'Lean']) assert(note.includes(word), word);
   assert(meta.description.includes('OpenAI Codex') && meta.description.includes('Section 1.1'));
   assert.doesNotMatch(main, /\.github(?!\.io\/)|check\.mjs|Stage [ABC]|\bthe brief\b/i);
-  assert(main.includes('scripts/verify\\_certificates.py'));
+  assert.doesNotMatch(main, /scripts\/|build\/|\.py\b|\.mjs\b/i);
+  for (const word of ['Tier-0', 'Tier-1']) assert(main.includes(word));
   assert(main.includes('\\subjclass[2020]{Primary 11G40, 11G05; Secondary 11R23, 11F67}'));
   assert.doesNotMatch(main, /\\(?:hbadness|vbadness|hfuzz|vfuzz|WarningFilter|sloppy)\b/);
-  assert(main.includes('hypertexnames=false') && main.includes('\\tableofcontents'));
   const tex = main.replace(/(?<!\\)%.*/g, '');
+  assert.match(tex, /\\usepackage\[[^\]]*\bhypertexnames=false\b[^\]]*\]\{hyperref\}/);
+  assert(tex.includes('\\tableofcontents'));
   const matches = re => Array.from(tex.matchAll(re), m => m[1]);
   assert.deepEqual(matches(/\\author\{([^}]+)\}/g), [author]);
   assert.deepEqual(matches(/\\title\[[^\]]+\]\{([^}]+)\}/g), [title]);
@@ -123,21 +121,22 @@ function checkSources() {
   const refs = matches(/\\(?:eqref|ref|pageref)\{([^}]+)\}/g);
   assert.equal(labels.length, new Set(labels).size);
   assert.deepEqual(refs.filter(k => !labels.includes(k)), []);
-  assert.deepEqual(matches(/\\begin\{theorem\}.*?\\label\{thm([A-Z])\}/g), [...'ABCDEF']);
+  assert.deepEqual(matches(/\\begin\{theorem\}.*?\\label\{thm([A-Z])\}/g), [...'ABCDEFGHIJK']);
   assert.deepEqual(matches(/\\begin\{ecor\}.*?\\label\{([^}]+)\}/g), ['bsdcor', 'gzcor']);
   assert.equal(matches(/\\begin\{(proof)\}/g).length,
     matches(/\\begin\{(theorem|proposition|lemma|corollary|ecor)\}/g).length);
   const keys = matches(/\\bibitem\{([^}]+)\}/g);
   const cites = matches(/\\cite(?:\[[^\]]+\])?\{([^}]+)\}/g).flatMap(s => s.split(','));
   assert.deepEqual(keys.sort(), [...new Set(cites)].sort());
-  console.log('Editions: common body and disclosure, contact comments only; metadata PASS');
-  console.log('Paper: theorems A-F, corollaries E.1-E.2, ' + keys.length + ' cited entries');
+  console.log('Editions: identical sources and disclosure; metadata PASS');
+  console.log('Paper: theorems A-K, corollaries E.1-E.2, ' + keys.length + ' cited entries');
 }
 
 function certificateTables(records) {
   const names = { '37a1': '37a1', B: 'B', '65a1': '65a1', G: 'G',
     '389a1': '389a1', F1: 'F_1', '2.2 singular F1': 'F_1', J: 'J', K: 'K' };
-  const tables = { global: [], tame: [], local: [], symbols: [], wild: [] };
+  const tables = { global: [], tame: [], local: [], symbols: [], wild: [],
+    supersingular: [], anomalous: [], second: [] };
   const row = (...fields) => fields.join(' & ') + ' \\\\';
   const matrix = C => C.length === 1 ? C[0][0] :
     '\\mat{' + C[0][0] + '}{' + C[0][1] + '}{' + C[1][1] + '}';
@@ -147,6 +146,18 @@ function certificateTables(records) {
   };
   let vector, symbolCount = 0;
   for (const x of records) {
+    if (['arithmetic tower', 'supersingular', 'anomalous'].includes(x.test)) {
+      const label = curve(records.find(y => y.N === x.N && y.rank_input > 0));
+      const tuple = v => '$(' + v.join(',') + ')$';
+      if (x.test === 'arithmetic tower') {
+        tables.second.push(row(label, x.p, x.r, x.size, x.leading));
+      } else if (x.test === 'supersingular') {
+        tables.supersingular.push(row(label, x.p, x.symbols, tuple(x.diag), x.det, x.raw, x.u));
+      } else {
+        tables.anomalous.push(row(label, x.q, x.g, x.j, x.b, tuple(x.diag), x.det,
+          x.factor, tuple(x.slice.slice(3, 6)), x.c, x.u));
+      }
+    }
     if (x.test === 'global') {
       const model = records.find(y => y.N === x.N && y.rank_input > 0);
       tables.global.push(row(curve(model), x.search_bound, ...[x.regulator_1e4,
@@ -190,10 +201,27 @@ function checkCertificates(output) {
   const results = type => records.filter(x => x.test === type);
   const summary = records.at(-1);
   assert.equal(summary.test, 'summary');
-  for (const flag of ['curves_pass', 'manuscript_pass', 'sharpness_pass', 'cyclotomic_pass']) {
+  for (const flag of ['curves_pass', 'manuscript_pass', 'sharpness_pass', 'cyclotomic_pass', 'extensions_pass']) {
     assert.equal(summary[flag], true, flag);
   }
-  assert.equal(results('mutations caught')[0].count, 8);
+  const mutations = results('mutations caught')[0];
+  assert.equal(mutations.count, 29);
+  assert.equal(mutations.cases.length, mutations.count);
+  assert.equal(new Set(mutations.cases).size, mutations.count);
+  assert.deepEqual(results('parity limits').map(x => [x.p, x.even, x.odd]), [[17, 0, 140]]);
+  assert.deepEqual(results('tower').map(x => [x.basis, x.overlap, x.divided_overlap]),
+    [[9, 3, 2], [25, 5, 4], [49, 7, 6], [27, 9, 8]]);
+  assert.deepEqual(results('tower').map(x => x.smith),
+    [[6, 2, 1], [20, 4, 1], [42, 6, 1], [18, 6, 2, 1]]);
+  assert.deepEqual(results('jet precision').map(x => x.cases), [180, 468, 900]);
+  assert.deepEqual(results('projection costs').map(x => [x.p, x.cases, x.zeros]),
+    [[3, 6, 4], [5, 10, 0], [7, 7, 0]]);
+  assert.deepEqual(results('arithmetic tower').map(x => x.leading), [8, 8, 21, 24, 0]);
+  assert.deepEqual(results('supersingular').map(x => x.raw), [4, 13, 43]);
+  assert.deepEqual(results('mixed supersingular').map(x =>
+    [x.q, x.direct, x.inverse, x.cases, x.zeros]), [[103, 10, 7, 289, 17]]);
+  assert.deepEqual(results('anomalous').map(x => [x.q, x.slice.length, x.c, x.u]),
+    [19, 73, 7, 61].map(q => [q, 9, 2, 1]));
   assert.equal(results('global').length, 6);
   const glue = results('integral gluing').find(x => x.l === 7);
   assert.equal(glue.image, '79792266297612001');
@@ -206,6 +234,10 @@ function checkCertificates(output) {
   assert.equal(results('2.2 singular F1')[0].C, 0);
   assert.equal(results('K sublattice')[0].rejected_u, 4);
   const main = read('paper/main.tex');
+  const witnesses = results('image').filter(x => [17, 19, 107].includes(x.l));
+  assert.deepEqual(witnesses.map(x => x.l), [17, 19, 107]);
+  const pairs = witnesses.map(x => '(' + x.multiplicative + ',' + x.irreducible + ')');
+  assert(main.includes('are $' + pairs.join(',') + '$, respectively.'), 'Supersingular witnesses');
   const models = main.split('Free basis\\\\\n\\midrule\n')[1].split('\n\\bottomrule')[0]
     .replaceAll(/[$ ]/g, '').split('\n').map(line => line.slice(0, -2).split('&'));
   const tuple = v => '(' + v.join(',') + ')';
@@ -217,7 +249,10 @@ function checkCertificates(output) {
     assert(main.includes('% BEGIN_TABLE ' + key + '\n' + lines + '\n% END_TABLE ' + key + '\n'),
       'Incorrect certificate table ' + key);
   }
-  console.log('Certificates: 8 curves, 6 exact tables, 331 scaled symbols, 4 cyclotomic tests, 8/8 mutations PASS');
+  console.log('Certificates: 8 curves, 9 exact tables, 331 original scaled symbols, 4 ordinary tests');
+  console.log('Towers: 4 algebraic, 1548 precision cases, 5 arithmetic second layers');
+  console.log('Extensions: 3 supersingular + 289 mixed, parity through layer 3, 4 anomalous levels + 36 mixed');
+  console.log('Projection costs: 23 pairs, 4 raw zeros; 29/29 mutations PASS');
 }
 
 // Read only the PDF 1.5 stream layout emitted by Tectonic 0.17.0.
@@ -371,6 +406,8 @@ try {
   console.log(version + ': two builds per edition');
   const results = editions.map(compile);
   assert.deepEqual(results[0].pages, results[1].pages, 'Edition page mismatch');
+  assert(read('README.md').includes('PDFs have ' + results[0].pages.length + ' pages each.'),
+    'Update the README page count');
   for (const { path, bytes, pages } of results) {
     if (refresh || !existsSync(path)) writeFileSync(path, bytes);
     assert.deepEqual(parse(readFileSync(path), true).pages, pages);
@@ -379,9 +416,12 @@ try {
   }
   console.log('Diagnostics: 0 errors, 0 warnings, 0 Overfull, 0 Underfull, 0 undefined references');
   if (existsSync('.git')) {
+    // Windows may run the verifier as a different owner from the checkout.
+    // Scope the exception to these two read-only probes of this repository.
+    const git = args => run('git', ['-c', 'safe.directory=' + resolve('.').replaceAll('\\', '/'), ...args]);
     const probes = [...privateDirs].map(dir => dir + '/probe.md');
-    assert.deepEqual(run('git', ['-c', 'core.quotePath=false', 'check-ignore', ...probes]).trim().split(/\r?\n/), probes);
-    for (const path of run('git', ['ls-files', '-z']).split('\0').filter(Boolean)) {
+    assert.deepEqual(git(['-c', 'core.quotePath=false', 'check-ignore', ...probes]).trim().split(/\r?\n/), probes);
+    for (const path of git(['ls-files', '-z']).split('\0').filter(Boolean)) {
       checkAscii(path, read(path));
     }
   }

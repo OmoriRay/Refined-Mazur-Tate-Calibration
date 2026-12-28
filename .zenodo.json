@@ -10,13 +10,13 @@
       "scheme": "url"
     }
   ],
-  "version": "1.0.0",
+  "version": "2.0.0",
   "creators": [
     {
       "name": "omoriray"
     }
   ],
-  "description": "We compare tame contact determinants with a stabilized first cyclotomic layer in every positive rank under explicit arithmetic inputs. We give an integral gluing criterion, prove a finite-field transfer theorem and report reproducible calculations on eight elliptic curves. Infinite-layer vanishing and a signed Gross-Zagier comparison are separate hypotheses. Preprint v1.0.0, December 28, 2026. Sole responsible human author omoriray. OpenAI Codex assisted with mathematical development and review of arguments, drafting all sections, bibliography checks, certificate programming and builds. See Section 1.1 for the scope of AI assistance and limitations.",
+  "description": "We give integral gluing criteria for cyclic prime-power group rings and sharp bounds for detecting vanishing to finite precision. Under explicit arithmetic inputs we compare tame calibration with raw supersingular residues and describe the norm defect, projected recovery and restricted determinant at anomalous primes. Exact calculations on eight curves include rank-one and rank-two examples in which the anomalous wild and tame scalars differ. Preprint v2.0.0, December 28, 2026. Sole responsible human author omoriray. OpenAI Codex assisted with mathematical development and review of arguments, drafting all sections, bibliography checks, certificate programming and builds. See Section 1.1 for the scope of AI assistance and limitations.",
   "keywords": [
     "elliptic curves",
     "Mazur-Tate elements",
