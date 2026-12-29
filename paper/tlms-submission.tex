@@ -42,7 +42,7 @@
 \newcommand{\mat}[3]{\left(\begin{smallmatrix}#1&#2\\#2&#3\end{smallmatrix}\right)}
 \title[Cyclotomic calibration of Mazur--Tate elements]{Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements}
 \author{omoriray}
-\date{December 28, 2026 (v3.0.0)}
+\date{December 29, 2026 (v3.1.0)}
 \subjclass[2020]{Primary 11G40, 11G05; Secondary 11R23, 11F67}
 \keywords{Mazur--Tate elements, elliptic curves, Cassels--Tate pairing,
 cyclotomic heights, Birch and Swinnerton-Dyer conjecture}
@@ -274,6 +274,17 @@ We take the tame proportionality in \eqref{eqinput} as input.
 Only contact distribution supplies the surjections used to extend
 identities from large tame levels. We make no assertion about the
 internal dependencies of the cited preprints.
+
+For rank-two CM congruent number curves, \cite{Jaswal} uses quadratic
+coefficients of tame theta elements to detect nonzero $\Sha[p]$
+without assuming finiteness of $\Sha$. For one rank-two curve and
+every prime $3\le p<1000$, \cite{Alderliefste} proves that no new
+points appear and establishes a relative $p$-primary BSD formula
+in all 167 cyclotomic towers. Our arithmetic calibration assumes
+full residual image and $\ell\nmid\#\Sha(E/\Q)$. We give mixed
+tame--cyclotomic certificates. Independently, Theorem~\ref{thmB}
+determines when the zero set of a symmetric determinant of size $d$
+fixes a polynomial of degree at most $d+1$ over $\F_\ell$ up to scale.
 
 \section{Integral character coordinates and augmentation}\label{tower}
 Let $H=C_\ell^s$, $R=\Z_\ell[H]$, $I=\ker\aug$ and $t_i=1-g_i$
@@ -2943,6 +2954,11 @@ polarization, the cubic linear term, rank witnesses, inertia
 and the sign and scale of the height.
 
 \begin{thebibliography}{99}
+\bibitem{Alderliefste} F.~Alderliefste (listed contributor),
+\emph{A rank-two elliptic curve with no new points and a relative
+$p$-primary BSD formula in 167 cyclotomic towers},
+\href{https://hexagonmath.org/abs/2612.02053v1}{hexagon:2612.02053v1},
+December 14, 2026.
 \bibitem{BD94} M.~Bertolini and H.~Darmon,
 \emph{Derived heights and generalized Mazur--Tate regulators},
 Duke Math. J. \textbf{76} (1994), 75--111.
@@ -2974,6 +2990,11 @@ Elliptic Curves}}, second ed., Cambridge University Press, 1997.
 \bibitem{GZ} B.~H.~Gross and D.~B.~Zagier,
 \href{https://doi.org/10.1007/BF01388809}{\emph{Heegner points and
 derivatives of $L$-series}}, Invent. Math. \textbf{84} (1986), 225--320.
+\bibitem{Jaswal} M.~Jaswal (listed contributor),
+\emph{Tame theta elements and the Tate--Shafarevich group of
+congruent number curves of rank two},
+\href{https://hexagonmath.org/abs/2612.00903v1}{hexagon:2612.00903v1},
+December 9, 2026.
 \bibitem{Kato} K.~Kato,
 \emph{$p$-adic Hodge theory and values of zeta functions of modular
 forms}, Ast\'erisque \textbf{295} (2004), 117--290.

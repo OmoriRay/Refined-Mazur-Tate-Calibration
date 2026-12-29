@@ -3,12 +3,12 @@ message: "Please cite this preprint by author, title and version."
 title: "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements"
 authors:
   - family-names: "omoriray"
-version: "3.0.0"
+version: "3.1.0"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25701587"
     description: "Zenodo Concept DOI for all versions"
-date-released: 2026-12-28
+date-released: 2026-12-29
 repository-code: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
 keywords:
   - "elliptic curves"
@@ -30,4 +30,4 @@ preferred-citation:
   url: "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration"
   year: 2026
   month: 12
-  notes: "Preprint v3.0.0, December 28, 2026. Zenodo will assign the v3.0.0 version DOI upon release."
+  notes: "Preprint v3.1.0, December 29, 2026. Zenodo will assign the v3.1.0 version DOI upon release."

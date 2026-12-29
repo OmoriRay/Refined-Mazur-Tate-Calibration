@@ -11,10 +11,10 @@ import { deflateSync, inflateSync } from 'node:zlib';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const title = 'Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements';
 const author = 'omoriray';
-const release = '3.0.0';
+const release = '3.1.0';
 const conceptDoi = '10.5281/zenodo.25701587';
 const previousDoi = '10.5281/zenodo.25701588';
-const date = 'December 28, 2026';
+const date = 'December 29, 2026';
 const repository = 'https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration';
 const editions = ['main', 'tlms-submission'];
 const refresh = process.argv.includes('--refresh');
@@ -22,7 +22,7 @@ const read = path => readFileSync(path, 'latin1');
 const privateDirs = new Set(['\u8c03\u7814', '\u8349\u7a3f', '\u5ba1\u7a3f']);
 const build = mkdtempSync('.build-');
 process.env.FONTCONFIG_FILE = resolve('.github/fonts.conf');
-process.env.SOURCE_DATE_EPOCH = '1798416000';
+process.env.SOURCE_DATE_EPOCH = '1798502400';
 
 // Real descriptors also work where Windows disallows creation of named pipes.
 function run(command, args) {
@@ -80,7 +80,7 @@ function checkSources() {
   const readme = read('README.md');
   assert(readme.startsWith('# ' + title));
   assert.equal(meta.publication_type, 'preprint');
-  assert.equal(meta.publication_date, '2026-12-28');
+  assert.equal(meta.publication_date, '2026-12-29');
   assert(meta.related_identifiers.some(x => x.identifier === repository));
   assert(cff.includes('\ndate-released: ' + meta.publication_date + '\n'));
   assert(cff.includes('\npreferred-citation:\n  type: unpublished\n'));

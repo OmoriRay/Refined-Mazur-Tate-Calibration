@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25701587.svg)](https://doi.org/10.5281/zenodo.25701587)
 
-Preprint v3.0.0, December 28, 2026. [GitHub repository](https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration)
+Preprint v3.1.0, December 29, 2026. [GitHub repository](https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration)
 
 **Sole responsible human author** omoriray
 
@@ -91,7 +91,7 @@ preprints or replace human mathematical review.
 - Concept DOI [10.5281/zenodo.25701587](https://doi.org/10.5281/zenodo.25701587) (all versions)
 - v1.0.0 DOI [10.5281/zenodo.25701588](https://doi.org/10.5281/zenodo.25701588)
 
-Zenodo will assign the v3.0.0 version DOI upon release.
+Zenodo will assign the v3.1.0 version DOI upon release.
 
 See [LICENSE](LICENSE) for rights and [Zenodo metadata](.zenodo.json)
 for the deposit description.
