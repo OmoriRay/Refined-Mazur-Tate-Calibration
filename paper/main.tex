@@ -43,7 +43,7 @@
 \title[Cyclotomic calibration of Mazur--Tate elements]{Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements}
 \author{omoriray}
 \thanks{Revision of the dated preprint. Independent review of the revision is pending.}
-\date{December 29, 2026 (v3.1.0)}
+\date{January 1, 2027 (v3.2.0)}
 \subjclass[2020]{Primary 11G40, 11G05; Secondary 11R23, 11F67}
 \keywords{Mazur--Tate elements, elliptic curves, Cassels--Tate pairing,
 cyclotomic heights, Birch and Swinnerton-Dyer conjecture}
@@ -1592,7 +1592,8 @@ In particular $w=1$ or $2$.
 
 For the following conclusions assume Section~\ref{inputs}.
 If localization is not onto then $B_h$
-vanishes identically. If it is onto, $D_*$ is well defined,
+vanishes identically. For all remaining conclusions of this theorem
+assume localization is onto. Then $D_*$ is well defined,
 symmetric and bilinear, and for $z\ne0$
 \[
  B_h(v,z)=0\quad\Longleftrightarrow\quad
@@ -1608,7 +1609,7 @@ Whenever \eqref{slice} holds and $\det D_*\ne0$, one has
 $c_w=B_1(0,1)/\det D_*$, including the empty determinant case.
 This scalar can differ from $u$.
 
-For $w=2$ in \emph{every} rank set $d=r-2$, $X=C_*$ and
+For $w=2$ in every rank $r\ge 2$ set $d=r-2$, $X=C_*$ and
 $D=D_*$. Enlarge until $X$ is onto. Choose $\tau,L\in V_h$
 with $X(\tau)=D$ and $X(L)=I_d$. Put
 \begin{equation}\label{paired}

@@ -2,7 +2,7 @@
   "title": "Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-29",
+  "publication_date": "2027-01-01",
   "related_identifiers": [
     {
       "identifier": "https://github.com/OmoriRay/Refined-Mazur-Tate-Calibration",
@@ -10,13 +10,13 @@
       "scheme": "url"
     }
   ],
-  "version": "3.1.0",
+  "version": "3.2.0",
   "creators": [
     {
       "name": "omoriray"
     }
   ],
-  "description": "We give integral character coordinates and sharp detection bounds for cyclic prime-power group rings. We prove finite-field rigidity one degree beyond a symmetric determinant with two sharp exceptions. Under explicit arithmetic hypotheses we unify ordinary and supersingular calibration and obtain restricted determinants for anomalous quotients of dimension one or two in the stated ranks. Independently of calibration we determine the ordinary cyclotomic characteristic ideals at three for 65a1 and 389a1 and compute both leading units modulo nine. Preprint v3.1.0, December 29, 2026. Zenodo will assign the v3.1.0 version DOI upon release. Sole responsible human author omoriray. OpenAI Codex assisted with mathematical development and review of arguments, drafting all sections, bibliography checks, certificate programming and builds. See Section 1.1 for the scope of AI assistance and limitations.",
+  "description": "We give integral character coordinates and sharp detection bounds for cyclic prime-power group rings. We prove finite-field rigidity one degree beyond a symmetric determinant with two sharp exceptions. Under explicit arithmetic hypotheses we unify ordinary and supersingular calibration and obtain restricted determinants for anomalous quotients of dimension one or two in the stated ranks. Independently of calibration we determine the ordinary cyclotomic characteristic ideals at three for 65a1 and 389a1 and compute both leading units modulo nine. Preprint v3.2.0, January 1, 2027. Zenodo will assign the v3.2.0 version DOI upon release. Sole responsible human author omoriray. OpenAI Codex assisted with mathematical development and review of arguments, drafting all sections, bibliography checks, certificate programming and builds. See Section 1.1 for the scope of AI assistance and limitations.",
   "keywords": [
     "elliptic curves",
     "Mazur-Tate elements",

@@ -760,6 +760,8 @@ def exceptional_mixed(points, exact, multiples):
                          *(wild-sum(a*b for a, b in zip(label, shift)))**2
                          for (label, wild), c in symbols.items())
             check((sample(1)+sample(-1)) % p == moment % p == 2*target % p)
+            check(moment * pow(2, -1, p) % p == target)
+            check((moment % p == target) == (target == 0))
             if f in linear:
                 reject("parity difference", (sample(1)-sample(-1)) % p == 2*target % p)
                 reject("missing moment half", moment % p == target)
@@ -767,7 +769,7 @@ def exceptional_mixed(points, exact, multiples):
             else:
                 reject("one sample decides", bool(sample(1)) == bool(target))
                 if d == 1:
-                    reject("missing centering", (sample(1)+values[(1,), p-1]) % p == 0)
+                    reject("missing centering", (values[identity, 1]+values[identity, p-1]) % p == 0)
         show("exceptional mixed", p=p, d=d, functions=len(family), tests=tests)
 
     # The nonsurjective plane contains I and is anisotropic.
@@ -791,7 +793,10 @@ def ordinary_precision():
             reject("one fewer digit", Fcyc(bins, 1, p, r) == 0)
             # t_1^(p-1)t_2 has a unit coefficient on g_1^(p-1)g_2.
             check((m-1)*(p-1)+p == m*(p-1)+1)
-            reject("intersection equality", (-p**(m-1)) % p**m == 0)
+            coeffs = {(i, j): p**(m-1)*(-1)**(i+j)*comb(p-1, i)
+                      for i, j in product(range(p), range(2))}
+            check(sum(coeffs.values()) == 0 and coeffs[p-1, 1] == -p**(m-1))
+            reject("intersection equality", all(c % p**m == 0 for c in coeffs.values()))
             cases += 1
     show("ordinary precision", witnesses=cases)
 
