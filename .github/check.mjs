@@ -232,12 +232,16 @@ function checkCertificates(output) {
     assert.equal(summary[flag], true, flag);
   }
   const mutations = results('mutations caught')[0];
-  assert.equal(mutations.count, 38);
+  assert.equal(mutations.count, 47);
   assert.equal(mutations.cases.length, mutations.count);
   assert.equal(new Set(mutations.cases).size, mutations.count);
   const cubic = results('cubic rigidity');
   assert.deepEqual(cubic.map(x => [x.matrices, x.singular, x.monomials, x.rank, x.dimension,
     x.cases, x.exact, x.multiples, x.nonproportional]), [[27, 9, 17, 9, 8, 6561, 18, 2, 16]]);
+  assert.deepEqual(cubic.map(x => [x.odd, x.pairs, x.separating, x.triples]), [[16, 324, 18, 18]]);
+  assert.deepEqual(results('exceptional mixed').map(x => [x.p, x.d, x.functions, x.tests]),
+    [[3, 1, 4, 36], [5, 1, 8, 200], [7, 1, 12, 588], [3, 2, 18, 1458]]);
+  assert.deepEqual(results('ordinary precision').map(x => x.witnesses), [36]);
   assert.deepEqual(results('ordinary at three').map(x => [x.N, x.inertia, x.discriminant,
     x.first.alpha, x.second.alpha, x.lower, x.upper, x.mu, x.lam, x.unit]), [
     [65, [5, 1], -7, 1, 4, 1, 1, 0, 1, 8],
@@ -294,7 +298,8 @@ function checkCertificates(output) {
   console.log('Towers: 4 algebraic, 1548 precision cases, 5 arithmetic second layers');
   console.log('Extensions: 3 supersingular + 289 mixed, parity through layer 3, 4 anomalous levels + 36 mixed');
   console.log('Cubic: 6561 candidates, 18 exact = 2 + 16; ordinary at 3: units 8 mod 9; 37a1: 30 mod 125');
-  console.log('Projection costs: 23 pairs, 4 raw zeros; 38/38 mutations PASS');
+  console.log('Exceptional tests: 18/324 separating pairs, 2282 mixed evaluations, 36 precision witnesses');
+  console.log('Projection costs: 23 pairs, 4 raw zeros; 47/47 mutations PASS');
 }
 
 // Read only the PDF 1.5 stream layout emitted by Tectonic 0.17.0.

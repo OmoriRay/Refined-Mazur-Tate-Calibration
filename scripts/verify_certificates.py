@@ -647,11 +647,153 @@ def cubic_rigidity():
     other = exact-multiples
     check((cases, len(exact), len(exact & multiples), len(other)) == (6561, 18, 2, 16))
     check(cubic in other)
+    lines = [(1, 0), (0, 1), (1, 1), (1, 2)]
+    def odd(x, line, sign, orientation):
+        a, b, c = x
+        u, v = line
+        y = a*u*u+2*b*u*v+c*v*v
+        z = b+v*c if u else b
+        return (-sign*y*determinant(x, 2)+orientation*z*(y*y-1)) % 3
+
+    family = {tuple(odd(x, *args) for x in points)
+              for args in product(lines, (1, 2), (1, 2))}
+    check(family == other)
+    check(all((f[i]+f[points.index(tuple(-a % 3 for a in x))]) % 3 == 0
+              for f in other for i, x in enumerate(points)))
+    regular = [i for i, d in enumerate(det) if d]
+    separating = 0
+    for i, j in product(regular, repeat=2):
+        separates = all((f[i]*det[j]-f[j]*det[i]) % 3 for f in other)
+        check(separates == all((a+b) % 3 == 0 for a, b in zip(points[i], points[j])))
+        separating += separates
+    check(separating == 18)
+    # Interpolate in a kernel coordinate w. Its coefficients of w and w^2
+    # must have matrix degrees at most two and one respectively.
+    def degree_at_most(values, degree):
+        columns = [[row[i] for row in rows] for i, e in enumerate(mon) if sum(e) <= degree]
+        return rank(columns+[values], 3) == len(columns)
+
+    triples = 0
+    for plus, minus in product(exact, repeat=2):
+        if not degree_at_most([x-y for x, y in zip(plus, minus)], 2):
+            continue
+        for zero in exact:
+            if degree_at_most([x+y+z for x, y, z in zip(zero, plus, minus)], 1):
+                check(zero == plus == minus)
+                triples += 1
+    check(triples == 18)
+    reject("invisible sign twist", degree_at_most(list(det), 1))
+    exceptional_mixed(points, exact, multiples)
     reject("cubic missing linear term", tuple((x+b) % 3 for x, (_, b, _) in zip(cubic, points)) in exact)
     reject("cubic determinant multiple", cubic in multiples)
     show("cubic rigidity", matrices=len(points), singular=len(singular), monomials=len(mon),
          rank=len(pivots), dimension=len(free), cases=cases, exact=len(exact),
-         multiples=len(exact & multiples), nonproportional=len(other), witness=cubic)
+         multiples=len(exact & multiples), nonproportional=len(other), witness=cubic,
+         odd=len(family), pairs=len(regular)**2, separating=separating, triples=triples)
+
+
+def exceptional_mixed(points, exact, multiples):
+    # Synthetic integral symbols. Expand products of 1-[g] in inverse labels,
+    # then use cyclotomic division independently of the polynomial evaluation.
+    for p, d in ((3, 1), (5, 1), (7, 1), (3, 2)):
+        matrices = points if d == 2 else [(i,) for i in range(p)]
+        identity = (1, 0, 1) if d == 2 else (1,)
+        n = len(identity)
+        r = d+2
+        if d == 1:
+            # One invisible coordinate, all degree-two functions vanishing at x=0.
+            family = set()
+            for a, b, c in product(range(p), repeat=3):
+                if all((a+b*x+c*w) % p for x in range(1, p) for w in range(p)):
+                    check(c == 0)
+                    family.add(tuple((a*x+b*x*x) % p for x, in matrices))
+            linear = {tuple(a*x % p for x, in matrices) for a in range(1, p)}
+            check(len(family) == 2*(p-1) and family == linear | {
+                tuple(a*x*x % p for x, in matrices) for a in range(1, p)})
+        else:
+            family, linear = exact, multiples
+
+        # Recover the coefficients using the reduced monomial evaluation matrix.
+        mon = [e for e in product(range(p), repeat=n) if 0 < sum(e) <= d+1]
+        rows = [[prod(x**i for x, i in zip(v, e)) for e in mon] for v in matrices]
+        shift = (1, 1, 2) if d == 2 else (1,)
+        tests = 0
+        for f in sorted(family):
+            pivots = echelon([row+[y] for row, y in zip(rows, f)], p)
+            check(set(pivots) == set(range(len(mon))))
+            coeff = [0]*len(mon)
+            for i in reversed(range(len(mon))):
+                row = pivots[i]
+                coeff[i] = (row[-1]-sum(a*b for a, b in zip(row, coeff))) % p
+            symbols = {}
+            for e, c in zip(mon, coeff):
+                if not c:
+                    continue
+                for powers in product(*(range(i+1) for i in (*e, r-sum(e)))):
+                    label = tuple(-a % p for a in powers[:-1])
+                    wild = (-powers[-1]+sum(a*b for a, b in zip(label, shift))) % p
+                    term = c*(-1)**sum(powers)*prod(comb(i, j) for i, j in
+                                                     zip((*e, r-sum(e)), powers))
+                    key = (label, wild)
+                    symbols[key] = symbols.get(key, 0)+term
+            check(sum(symbols.values()) == 0)
+            values = {}
+            for v, s in product(matrices, range(p)):
+                bins = [0]*p
+                for (label, wild), c in symbols.items():
+                    bins[(sum(a*b for a, b in zip(v, label))+s*wild) % p] += c
+                raw = Fcyc(bins, 1, p, r)
+                x = tuple((a*pow(s, -1, p)+b) % p for a, b in zip(v, shift)) if s else None
+                check(raw == (s**r*f[matrices.index(x)] % p if s else 0))
+                # One added Euler factor with a_q=4 and exponent depending on v,s.
+                j = (v[0]+s) % p
+                extra = [4*b-bins[(i+j) % p]-bins[i-j] for i, b in enumerate(bins)]
+                check(Fcyc(extra, 1, p, r) == 2*raw % p)
+                values[v, s] = raw
+                tests += 1
+
+            def sample(s):
+                return values[tuple((a-s*b) % p for a, b in zip(identity, shift)), s % p]
+
+            target = f[matrices.index(identity)] if f in linear else 0
+            moment = sum(c*prod(a for a, i in zip(label, identity) if i)
+                         *(wild-sum(a*b for a, b in zip(label, shift)))**2
+                         for (label, wild), c in symbols.items())
+            check((sample(1)+sample(-1)) % p == moment % p == 2*target % p)
+            if f in linear:
+                reject("parity difference", (sample(1)-sample(-1)) % p == 2*target % p)
+                reject("missing moment half", moment % p == target)
+                reject("uncancelled Euler unit", all(2*y % p == y for y in values.values()))
+            else:
+                reject("one sample decides", bool(sample(1)) == bool(target))
+                if d == 1:
+                    reject("missing centering", (sample(1)+values[(1,), p-1]) % p == 0)
+        show("exceptional mixed", p=p, d=d, functions=len(family), tests=tests)
+
+    # The nonsurjective plane contains I and is anisotropic.
+    plane = [(x, y, (x*x+y*(1-x*x)) % 3) for x, y in product(range(3), repeat=2)]
+    check(all(bool(z) == bool(determinant((x+y, y, x-y), 2) % 3) for x, y, z in plane))
+    reject("plane extrapolation", all(z == (x*x+y*y) % 3 for x, y, z in plane))
+
+
+def ordinary_precision():
+    cases = 0
+    for p in (3, 5, 7):
+        for r in range(1, 3*(p-1)+1):
+            m = (r+p-2)//(p-1)
+            a = r-(m-1)*(p-1)
+            bins = [0]*p
+            for i in range(a+1):
+                bins[-i] = p**(m-1)*(-1)**i*comb(a, i)
+            check(sum(bins) == 0 and all(b % p**(m-1) == 0 for b in bins))
+            check(Fcyc(bins, 1, p, r) == (-1)**(m-1) % p)
+            check(m*(p-1)+1 > r)
+            reject("one fewer digit", Fcyc(bins, 1, p, r) == 0)
+            # t_1^(p-1)t_2 has a unit coefficient on g_1^(p-1)g_2.
+            check((m-1)*(p-1)+p == m*(p-1)+1)
+            reject("intersection equality", (-p**(m-1)) % p**m == 0)
+            cases += 1
+    show("ordinary precision", witnesses=cases)
 
 
 def square(p, r):
@@ -1692,10 +1834,11 @@ def main():
     check(len(mutations) == 8, mutations)
     extensions()
     check(len(mutations) == 29, mutations)
+    ordinary_precision()
     cubic_rigidity()
     rank_certificates()
     normalization_37()
-    check(len(mutations) == 38, mutations)
+    check(len(mutations) == 47, mutations)
     show("mutations caught", count=len(mutations), cases=sorted(mutations))
     show("summary", seconds=round(time.perf_counter()-start, 3), curves_pass=True,
          manuscript_pass=True, sharpness_pass=True, cyclotomic_pass=True, extensions_pass=True,

@@ -42,6 +42,7 @@
 \newcommand{\mat}[3]{\left(\begin{smallmatrix}#1&#2\\#2&#3\end{smallmatrix}\right)}
 \title[Cyclotomic calibration of Mazur--Tate elements]{Cyclotomic Calibration, Integral Obstructions, and Tame Contact Normalization for Refined Mazur--Tate Elements}
 \author{omoriray}
+\thanks{Revision of the dated preprint. Independent review of the revision is pending.}
 \date{December 29, 2026 (v3.1.0)}
 \subjclass[2020]{Primary 11G40, 11G05; Secondary 11R23, 11F67}
 \keywords{Mazur--Tate elements, elliptic curves, Cassels--Tate pairing,
@@ -58,7 +59,9 @@ the field of three elements. Under explicit arithmetic hypotheses
 we compare tame and cyclotomic Mazur--Tate residues at good primes.
 A first-order frame treats ordinary and supersingular reduction
 together. At anomalous primes the local norm quotient leads to
-restricted determinants of codimension one or two. Independently
+restricted determinants of codimension one or two. In both exceptional
+ranks two character values decide proportionality. A centered moment
+computes the same test modulo the prime. Independently
 of calibration, we determine the ordinary cyclotomic characteristic
 ideals at three for the curves of conductors 65 and 389 studied
 below and compute both leading units modulo nine.
@@ -93,7 +96,11 @@ restriction vanishes. If localization has image of dimension two
 and is onto, setting $z=1$ leaves one more degree than the size
 of the restricted determinant. This accounts for the precise
 degree bound in Theorem~\ref{thmB} and the two exceptions in
-Theorem~\ref{thmD}.
+Theorem~\ref{thmD}. We classify every alternative there. A pair
+of raw residues tests the parity of the translated polynomial.
+The same invariant is a single modular-symbol moment with two
+equal wild directions, even in characteristic three. We do not
+prove its arithmetic nonvanishing.
 
 Tier-0 results use established theorems and the stated local or
 algebraic hypotheses. Tier-1 deductions use the arithmetic inputs
@@ -321,6 +328,9 @@ For every $r\ge1$,
 Evaluation by $\psi_x(g_i)=\zeta^{x_i}$ divided by $\pi^r$ modulo
 $\pi$ embeds this piece into functions of $x\in k^s$, sending
 the displayed basis to $(-1)^jx^e$.
+For $s\ge1$ the least $m$ for which ordinary coefficients modulo
+$\ell^m$ determine $[U]_r$ for every $U\in I^r$ is
+$\lceil r/(\ell-1)\rceil$.
 
 \textup{(ii) Integral image.}
 For $n\ge1$ and $q=\ell^{n-1}$ one has the recursive fiber products
@@ -418,6 +428,17 @@ univariate root bound in each variable. In particular for an
 augmentation-zero element, divisibility of all evaluations by
 $\pi^r$ implies membership in $I^r$. Otherwise the smallest
 nonzero weight would be detected at a character.
+
+For $m\ge1$ the free augmentation quotient and \eqref{weight} give
+\[
+ \ell^m R\cap I=\ell^m I\subseteq I^{m(\ell-1)+1}.
+\]
+The inclusion is equality for $s=1$. For $s\ge2$ it is strict,
+as witnessed by $\ell^{m-1}t_1^{\ell-1}t_2$. Thus for
+$m=\lceil r/(\ell-1)\rceil$ congruence suffices, and
+$\ell^{m-1}t_1^{r-(m-1)(\ell-1)}$ is invisible one digit earlier
+but has nonzero class by \eqref{basis}. This bound concerns
+arbitrary symbols in $I^r$.
 
 \emph{Integral image and division.}
 For either product let $D$ be the old defining polynomial.
@@ -638,12 +659,18 @@ $\det L(x)=0$ implies $F(x)=0$. Then $F=c\det L$ everywhere.
 \item If $\deg P\le d+1$ and $P$ has the same zeros as $\det L$,
 then $P=c\det L$ for a unique $c\in k^\times$ whenever $d=0$,
 $d\ge3$, or $d=2$ and $\ell\ge5$.
-\item The two exclusions in (3) are sharp. In dimension one take
-$t^2$ for $L(t)=t$. On $\Sym_2(\F_3)$ take
+\item In the two excluded cases of (3), every other solution
+factors through $L$ and has parity $(-1)^{d+1}$. In dimension
+one these solutions are $cL^2$ with $c\ne0$. In size two over
+$\F_3$, write $M=L(v)$. For each of the four lines choose a
+generator $u$ and a complementary vector $v'$ and put
+$a=u^tMu$, $b=u^tMv'$. The alternatives are exactly
 \[
- P\left(\mat{a}{b}{c}\right)=-a(ac-b^2)+b(a^2-1).
+ Q(M)=-\epsilon a\det M+\eta b(a^2-1),
+ \qquad \epsilon,\eta\in\{1,-1\}.
 \]
-Of the $6561$ functions of degree at most three vanishing on the
+Of the $6561$ functions on $\Sym_2(\F_3)$ of degree at most
+three vanishing on the
 singular matrices, exactly $18$ have this precise zero set, of
 which $16$ are nonproportional to the determinant.
 \end{enumerate}
@@ -810,15 +837,26 @@ Only constant brackets remain. Hence
 $(P(x)+(-1)^dP(-x))/2$ agrees with $P$ on every slice and
 therefore everywhere. It has degree at most $d$, so (1) applies.
 
-\emph{Exceptions.} The square takes equal values at $\pm1$.
-The displayed cubic equals $-a\det$ for $a\ne0$ and $-b$ for
-$a=0$. Its ratios at $\pm I$ are opposite. For the exhaustive
+\emph{Exceptions.} Step 1 applies also in the excluded sizes.
+It removes every kernel variable, and in size one already gives
+the list. In size two Steps 2 and 3 show that any departure from
+the determinant has zero even part. Each displayed cubic is odd.
+It equals $-\epsilon a\det M$ for $a\ne0$ and $-\eta b$ for
+$a=0$, when $\det M=-b^2$ since every nonzero square is one.
+Both signs can thus be read off separately. Different lines
+give disjoint lists. Indeed in a basis formed by their generators
+take a diagonal form with entries $1,t$ for $t=\pm1$. After
+division by the determinant the first list gives a fixed sign
+and the second changes sign.
+
+For the exhaustive
 count take the $17$ exponent triples in $\{0,1,2\}^3$ of sum
 at most three. Row reduction of their evaluations on the nine
 singular triples gives rank nine. For each of the $3^8$ assignments
 of free coordinates back substitute and count those nonzero at
 all $18$ remaining triples. This gives $18$, including the two
-nonzero determinant multiples.
+nonzero determinant multiples. This exhausts the list since the
+$16$ distinct odd functions above are all exact.
 \end{proof}
 
 \begin{remark}[Sharpness]
@@ -1566,8 +1604,26 @@ for the chosen restricted basis, common to all tame levels, with
 \begin{equation}\label{slice}
  B_h(v,z)=c_w z^w\det(C_*(v)+zD_*).
 \end{equation}
-If $\det D_*\ne0$, then $c_w=B_1(0,1)/\det D_*$, including the
-empty determinant case. This scalar can differ from $u$.
+Whenever \eqref{slice} holds and $\det D_*\ne0$, one has
+$c_w=B_1(0,1)/\det D_*$, including the empty determinant case.
+This scalar can differ from $u$.
+
+For $w=2$ in \emph{every} rank set $d=r-2$, $X=C_*$ and
+$D=D_*$. Enlarge until $X$ is onto. Choose $\tau,L\in V_h$
+with $X(\tau)=D$ and $X(L)=I_d$. Put
+\begin{equation}\label{paired}
+ J=\tfrac12\big(B_h(L-\tau,1)+B_h(L+\tau,-1)\big).
+\end{equation}
+For the fixed basis this is independent of the level and lifts.
+Formula \eqref{slice} holds at all levels with a nonzero scalar
+if and only if $J\ne0$, in which case $c_2=J$. If $J=0$, then
+$r=3$ or $(r,\ell)=(4,3)$ and at all levels
+\begin{equation}\label{alternative}
+ B_h(v,z)=z^r Q(X(v)/z+D)\qquad(z\ne0)
+\end{equation}
+for a single square multiple or odd cubic, respectively, from
+Theorem~\ref{thmB}(4). The criterion does not select an
+alternative for any particular curve.
 \end{theorem}
 \begin{proof}
 \emph{Local norm.}
@@ -1659,16 +1715,25 @@ Thus nonsingularity is equivalent to $\dim_k\Sel_\ell(E/K)=r$.
 Kummer and Lemma~\ref{valuation} prove the zero test in both
 directions.
 
-\emph{Proportionality.}
-Write $d=r-w$. By \eqref{tameslice} every monomial of the
-reduced representative of $B_h$ contains $z$. Thus $B_h(v,1)$
-has degree at most $r-1$, which is $d$ for $w=1$ and $d+1$
-for $w=2$. Enlarge until $C$ is onto by contact distribution.
-Every form on $V_*$ extends by zero on a complement, so $C_*$
-is onto. Choose $v_0$ with $C_*(v_0)=D_*$. The function
-$P(v)=B_h(v-v_0,1)$ has precisely the zeros of $\det C_*(v)$.
-Theorem~\ref{thmB}(1) or (3), respectively, gives
-$B_h(v,1)=c_w\det(C_*(v)+D_*)$ in the stated ranges.
+\emph{Translation and parity.}
+Write $d=r-w$, $X=C_*$ and $D=D_*$. Enlarge until $X$ is
+onto, possible by contact distribution since every form on
+$V_*$ extends by zero on a complement. Choose $X(\tau)=D$.
+By Theorem~\ref{thmA}(i) the reduced polynomial of $B_h$ has
+total degree at most $r$ in all coordinates together. At $z=0$
+it vanishes by \eqref{tameslice}, so uniqueness of reduced
+representatives makes every monomial divisible by $z$. Hence
+\[
+ P(v)=B_h(v-\tau,1),\qquad \deg P\le r-1=d+w-1,
+ \qquad P(v)=0\ \Longleftrightarrow\ \det X(v)=0 .
+\]
+Translation and reduction cannot raise total degree. This bound
+includes $\ker X$, even at enlarged levels. For any imprimitive
+tame part the factors in \eqref{mixed} reduce to $a_q-2\ne0$
+and cancel against $b_h/b_{m_v}$, including $m_v=1$.
+Thus the exact zero test applies on the whole slice.
+Theorem~\ref{thmB}(1),(3),(4) gives $P=Q\circ X$, where
+$Q=c_w\det$ except possibly for the listed alternatives when $w=2$.
 
 For $t\in k^\times$ write $\psi_{v,z}(U_h)=\pi^rb_h y$.
 Integral coefficients give
@@ -1681,21 +1746,120 @@ This proves homogeneity on the full mixed space even for
 $r\ge\ell$, without assuming that the reduced representative
 is homogeneous. For $z\ne0$ it gives
 \[
- B_h(v,z)=z^r B_h(v/z,1)
- =c_w z^{r-d}\det(C_*(v)+zD_*).
+ B_h(v,z)=z^r P(v/z+\tau)=z^r Q(X(v)/z+D).
 \]
-Both sides vanish at zero wild coordinate. A specialization with
-$C_*(v)+D_*=I_d$ proves uniqueness. Restriction from a common
-enlargement gives independence of level. A basis change by $G$
-multiplies $c_w$ by $(\det G)^{-2}$.
+For $Q=c_w\det$ this gives \eqref{slice}, also at $z=0$.
+For $w=2$ we have $r=d+2$, so \eqref{paired} is
+\[
+ J=\tfrac12(P(L)+(-1)^dP(-L)).
+\]
+This equals $c_2$ on the determinant and zero in every other
+case. Any two surjective levels have a common enlargement.
+On inflation the added contact coordinates are zero and the
+Euler units cancel as above. Thus the functions $Q$ agree on
+all matrices by surjectivity at each original level. Restricting
+from an enlargement proves the formulas even at nonsurjective
+levels. This also gives uniqueness and independence of the lifts.
+A basis change by $G$ multiplies $c_w$ by $(\det G)^{-2}$
+when it exists.
 \end{proof}
 
-For $w=2$ the omitted ranks are genuine limitations of this
-argument. Put $X=C_*(v)+zD_*$. For $r=3$ use $zX^2$ in size one.
-For $(r,\ell)=(4,3)$ use $zP(X)$ with the odd cubic of
-Theorem~\ref{thmB}(4). Each has the prescribed zeros and scaling
-($t^2=t^4$ over $\F_3$), yet fails proportionality on a surjective
-slice. These are algebraic examples only.
+\subsection{A centered moment and sharp tests}
+\begin{corollary}[Ordinary coefficients]\label{centered}
+Under the hypotheses of the test \eqref{paired}, choose
+$X(L_i)=E_{ii}$ for $1\le i\le d$ and set $m=h\ell^2$.
+The raw invariant is given in $k$ by
+\begin{equation}\label{wildmoment}
+ 2\bar b_h J=
+ \sum_{a\in(\Z/m)^\times}[a/m]^+
+ \big(\mathcal L_\ell(a)-\tau(a)\big)^2\prod_{i=1}^d L_i(a).
+\end{equation}
+In fact $U_h\bmod\ell$ determines the entire leading function
+given $X,D$, tame vanishing and vanishing on the singular locus.
+\end{corollary}
+\begin{proof}
+Restrict to $v=\sum t_i L_i-z\tau$. The resulting function is
+represented by
+\[
+ z^r Q(\operatorname{diag}(t_i)/z)
+   = z\Big(\prod_i t_i\Big)\Big(Jz+\sum_i a_i t_i\Big)
+\]
+for $z\ne0$, by Step 1 of Theorem~\ref{thmB} and parity.
+For $d=0$ use the constant $Q$. The right side is reduced
+and also correct at $z=0$. Its coefficient of $z^2\prod t_i$
+is $J$.
+
+To compute this coefficient take the squarefree algebra of
+\eqref{mom} with variables $t_i,Z_1,Z_2$, using characters
+$L_i$ and twice $\mathcal L_\ell-\tau$ (one copy for each $Z_j$).
+On $I^r$ only degree-$r$ products of linear parts contribute.
+Equivalently by \eqref{basis}, terms with a positive power of
+$\ell$ disappear, and the degree-$r$ terms give the ordinary
+homogeneous substitution with $z=Z_1+Z_2$. Indeed any reduction
+of a character monomial strictly lowers its degree and the
+corresponding power of a linear form in the squarefree algebra
+is zero by Frobenius. Thus the full squarefree coefficient is
+$2\bar b_h J$. The inverse labels in \eqref{symbols} give the
+sum in \eqref{wildmoment}. Only division by two is needed
+apart from the Euler unit.
+
+More generally, two candidates in $I^r$ congruent modulo $\ell$
+have identical weight-$r$ coefficients with $j=0$ in
+\eqref{basis}. Their leading difference has degree at most
+$r-(\ell-1)$ and vanishes at $z=0$. After setting $z=1$
+and translating, its degree is at most $d-1$. On every
+rank-one slice of Step 1 it vanishes on each coordinate
+hyperplane and hence is divisible by $\prod t_i$, forcing
+zero. Diagonalization and scaling finish the proof.
+\end{proof}
+
+\begin{proposition}[Optimal point evaluations]\label{optimalpair}
+In either exception, in the algebraic model with unknown nonzero
+scale, exactly two point values of $B_h$ suffice in the worst
+case to decide proportionality. Normalize a query with $z\ne0$
+to the matrix $M=X(v)/z+D$. In size one a pair works exactly
+for distinct nonzero entries. In size two over $\F_3$ it works
+exactly for opposite invertible matrices.
+\end{proposition}
+\begin{proof}
+All alternatives occur as algebraic functions. Homogenize each
+monomial of $Q$ to degree $r$ using $z$ in \eqref{alternative}
+after substituting $X(v)+zD$ for the matrix variable. Each term
+contains $z$. Products of the corresponding $1-g$ realize
+these leading forms by Theorem~\ref{thmA}(i), with no arithmetic
+realization asserted. Zero wild or singular queries give no
+information. At any one regular query both classes attain all
+nonzero values by scaling. At two regular queries divide each
+value by $z^r\det M$. For the square the ratio is a fixed
+nonzero multiple of the entry, proving the first claim.
+
+In size two opposite matrices separate by parity. Conversely
+suppose $M,N$ separate. For every odd cubic the ratios must
+be opposite, since equality would match a determinant multiple.
+If a line is isotropic for just one form, the two signs in
+Theorem~\ref{thmB}(4) can be chosen independently to give
+equality. Thus the isotropic lines coincide. On every other
+line the ratio is $-\epsilon u^tMu$ for $M$ and similarly for
+$N$. Hence $u^tNu=-u^tMu$ for every $u$, giving $N=-M$ by
+polarization.
+\end{proof}
+
+\begin{remark}[Limits of the test]
+Write $P$ in translated coordinates. With just singular
+vanishing, $P(x,w)=x(1+w)$ for $X=x$ gives $J=1$ at
+$(1,0)$ but has extra zeros. With just a degree bound on
+each fixed kernel slice, $x(1+w^{\ell-1})$ has exact zeros
+and the same misleading value. Both extend by the scaling
+rule and zero at $z=0$. Even with the joint bound and exact
+zeros, a proper contact image containing the identity can
+fail. Over $\F_3$ take
+\[
+ X(x,y)=\mat{x+y}{y}{x-y},\qquad P=x^2+y(1-x^2).
+\]
+Here $\det X=x^2+y^2$ and both vanish only at the origin.
+The test at $(1,0)$ gives one but $P(0,1)\ne P(0,-1)$.
+These examples concern isolated algebraic data.
+\end{remark}
 
 \subsection{Recovering the tame scalar}
 \begin{proposition}[Projected recovery]\label{recoverprop}
@@ -2932,7 +3096,21 @@ $2,3,4,4,4$. In size two over $\F_3$ the quadratic vanishing
 space has dimension two. For the cubic enumeration in
 Theorem~\ref{thmB}(4) the program uses all reduced monomials,
 checks independence after back substitution and tests the displayed
-witness among the $16$ nonproportional functions.
+witness among the $16$ nonproportional functions. It compares
+their full tables with the four lines and two independent signs,
+and checks all $324$ ordered regular pairs. For an extra kernel
+variable it interpolates the slices at $0,1,-1$. The linear
+and quadratic coefficients must have matrix degrees at most two
+and one respectively. Of $18^3$ triples only the $18$ constant
+triples qualify.
+
+For size one at $3,5,7$ and size two at $3$ it homogenizes
+the functions and expands products of augmentation generators
+with a nonzero shift. On these synthetic symbols it checks
+$2282$ character values by exact cyclotomic division, also
+after adjoining an Euler factor, and compares \eqref{paired}
+with \eqref{wildmoment}. It tests the ordinary precision
+witnesses for $1\le r\le3(\ell-1)$ at the same three primes.
 
 \subsection{Precision and consistency checks}
 For the algebra tests the two coordinate reconstructions of
@@ -2948,9 +3126,9 @@ Hasse bound and all $j$ give $23$ pairs of projection factors.
 Successive division by $\pi$ checks both costs, detecting four
 zero raw factors by equality of all coefficients in the
 $\ell$-term vector. Lifting $\alpha$ modulo $\ell^3$ suffices
-since $3(\ell-1)>2(\ell-1)$. The $38$ deliberately altered
+since $3(\ell-1)>2(\ell-1)$. The $47$ deliberately altered
 cases test, among other things, overlap precision, transfer,
-polarization, the cubic linear term, rank witnesses, inertia
+polarization, the cubic linear term, centering, rank witnesses, inertia
 and the sign and scale of the height.
 
 \begin{thebibliography}{99}
