@@ -84,6 +84,9 @@ function checkSources() {
   assert(meta.related_identifiers.some(x => x.identifier === repository));
   assert(cff.includes('\ndate-released: ' + meta.publication_date + '\n'));
   assert(cff.includes('\npreferred-citation:\n  type: unpublished\n'));
+  const [year, month] = meta.publication_date.split('-').map(Number);
+  const preferred = cff.split('\npreferred-citation:\n')[1];
+  assert(preferred.includes('\n  year: ' + year + '\n  month: ' + month + '\n'));
   assert.doesNotMatch(cff, /^ *doi:/m, 'No version DOI assigned');
   assert(cff.includes(`\nidentifiers:\n  - type: doi\n    value: "${conceptDoi}"\n`));
   assert(readme.includes(`Concept DOI [${conceptDoi}](https://doi.org/${conceptDoi})`));
